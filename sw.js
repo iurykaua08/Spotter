@@ -1,16 +1,11 @@
-const CACHE_NAME = 'spotter-v5';
+const CACHE_NAME = 'spotter-v6';
 const CACHE_PREFIX = 'spotter-';
 
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-192.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './icon.svg'
 ];
 
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com'];
