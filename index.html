@@ -400,16 +400,23 @@ body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom
 
 @media(max-width:420px){.nav a{font-size:11px}.nav .ni{width:46px}}
 @media(min-width:1000px){.cal{max-width:760px}}
+
+.upd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:#181818;border-bottom:1px solid #2E2E2E;font-size:14px;font-weight:600}
+.upd-top[hidden]{display:none}
+.upd-t{display:flex;align-items:center;gap:8px}.upd-t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.upd-b{display:flex;gap:8px;margin-left:auto}.upd-b .btn{min-height:36px;padding:0 12px;font-size:14px}
 .splash{position:fixed;inset:0;z-index:200;background:#121212;color:#F2F2F2;display:grid;place-items:center;transition:opacity .35s,visibility .35s}
 .splash.out{opacity:0;visibility:hidden}
 .sp-in{display:grid;justify-items:center;gap:18px;animation:pop .35s ease-out both}
-.sp-logo{width:104px;height:104px;animation:grow 1.4s cubic-bezier(.3,.7,.3,1) both}
+.sp-by{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(40px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:2px;padding:8px 16px;text-decoration:none;animation:pop .35s ease-out both}
+.sp-by span{font-size:15px;color:#808080}
+.sp-by b{font-size:20px;font-weight:700;color:#4C9BE8;letter-spacing:.01em}
 .sp-name{font-size:30px;font-weight:800;letter-spacing:-.01em}
 .sp-meter{display:flex;align-items:flex-end;gap:4px;height:34px}
 .sp-meter i{width:8px;border-radius:2px;background:#2E2E2E;animation:lit .12s ease-out both}
 .sp-meter i:last-child{animation-name:litMax}
 @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-@keyframes grow{from{transform:scale(.55)}70%{transform:scale(1.12)}to{transform:scale(1.18)}}
+
 @keyframes lit{to{background:#006DD9}}
 @keyframes litMax{to{background:#F2F2F2}}
 .logo svg{width:30px;height:30px;display:block}
@@ -427,15 +434,16 @@ body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom
 .stat.pr small{color:#F2F2F2;opacity:.85}
 .leg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 .leg i{width:24px;border-top:2px dashed #F2F2F2;opacity:.7}
-@media(prefers-reduced-motion:reduce){.sp-in,.sp-logo,.sp-meter i{animation:none}.sp-meter i{background:#006DD9}}
+@media(prefers-reduced-motion:reduce){.sp-in,.sp-by,.sp-meter i{animation:none}.sp-meter i{background:#006DD9}}
 
 </style>
 </head>
 <body>
-<div class="splash" id="splash" role="presentation"><div class="sp-in"><svg class="sp-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#006DD9"/><path d="M22 18v28M42 18v28M13 25v14M51 25v14M22 32h20" stroke="#F2F2F2" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span class="sp-name">Spotter</span><span class="sp-meter" aria-hidden="true"><i style="height:8px;animation-delay:0.08s"></i><i style="height:10px;animation-delay:0.18s"></i><i style="height:13px;animation-delay:0.28s"></i><i style="height:15px;animation-delay:0.38s"></i><i style="height:17px;animation-delay:0.48s"></i><i style="height:20px;animation-delay:0.58s"></i><i style="height:22px;animation-delay:0.68s"></i><i style="height:25px;animation-delay:0.78s"></i><i style="height:27px;animation-delay:0.88s"></i><i style="height:29px;animation-delay:0.98s"></i><i style="height:32px;animation-delay:1.08s"></i><i style="height:34px;animation-delay:1.18s"></i></span></div></div>
+<div class="splash" id="splash"><div class="sp-in"><span class="sp-name">Spotter</span><span class="sp-meter" aria-hidden="true"><i style="height:8px;animation-delay:0.08s"></i><i style="height:10px;animation-delay:0.18s"></i><i style="height:13px;animation-delay:0.28s"></i><i style="height:15px;animation-delay:0.38s"></i><i style="height:17px;animation-delay:0.48s"></i><i style="height:20px;animation-delay:0.58s"></i><i style="height:22px;animation-delay:0.68s"></i><i style="height:25px;animation-delay:0.78s"></i><i style="height:27px;animation-delay:0.88s"></i><i style="height:29px;animation-delay:0.98s"></i><i style="height:32px;animation-delay:1.08s"></i><i style="height:34px;animation-delay:1.18s"></i></span></div><a class="sp-by" href="https://www.instagram.com/iury.kf/" target="_blank" rel="noopener"><span>from</span><b>iury.kf</b></a></div>
 <header class="top">
   <div id="net" class="net" role="status" hidden></div>
   <div id="store" class="net" role="alert" hidden></div>
+  <div id="updTop" class="upd-top" role="status" hidden><span class="upd-t">Nova versão pronta</span><span class="upd-b"><button type="button" class="btn sm" id="updLater">Adiar</button><button type="button" class="btn pri sm" id="updNow">Atualizar agora</button></span></div>
   <div class="top-in">
     <button class="iconbtn" id="hBack" data-act="hback" type="button" aria-label="Voltar" hidden></button>
     <h1 class="tt" id="tt">Hoje</h1>
@@ -449,7 +457,7 @@ body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom
 <section class="restbar" id="restbar" aria-live="polite" hidden></section>
 <section class="setpanel" id="setpanel" aria-label="Série em execução" hidden></section>
 <div class="toast" id="toast" role="status"></div>
-<div class="upd" id="upd" role="status" hidden><span>Nova versão disponível</span><button type="button" class="btn pri sm" id="updBtn">Atualizar</button></div>
+
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
 
 <script>
@@ -1939,15 +1947,23 @@ function initPWA(){
   if(!('serviceWorker' in navigator))return;
   const okHost=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
   if(!okHost||window.claude)return;
-  let reloading=false,waitingSW=null;
-  const showUpdate=w=>{waitingSW=w;const u=$('#upd');if(u)u.hidden=false};
-  $('#updBtn').addEventListener('click',()=>{save(false);if(waitingSW)waitingSW.postMessage({type:'SKIP_WAITING'});else location.reload()});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;save(false);location.reload()});
-  const register=()=>navigator.serviceWorker.register('./sw.js').then(reg=>{
-    if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
-    reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showUpdate(nw)})});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)reg.update().catch(()=>{})});
-    setInterval(()=>{if(navigator.onLine)reg.update().catch(()=>{})},3600000);
+  const hadController=!!navigator.serviceWorker.controller;let pending=false,reloading=false,regRef=null,deferred=false;
+  const workoutBusy=()=>S.workouts.some(w=>w.status==='ativo')||['prep','work','rest'].includes(H.phase);
+  const top=$('#updTop'),showTop=()=>{if(top&&!deferred&&workoutBusy())top.hidden=false};
+  const busy=()=>S.workouts.some(w=>w.status==='ativo')||(dlg&&dlg.open)||['prep','work','rest'].includes(H.phase)||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  const reloadNow=()=>{if(reloading)return;reloading=true;save(false);location.reload()};
+  const applyUpdate=()=>{pending=true;if(document.hidden||!busy())reloadNow();else showTop()};
+  $('#updNow').addEventListener('click',reloadNow);
+  $('#updLater').addEventListener('click',()=>{deferred=true;top.hidden=true;toast('A atualização entra quando você sair do app.')});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)reloadNow();else if(!document.hidden)check()});
+  const check=()=>{if(!navigator.onLine||!regRef)return;regRef.update().catch(()=>{});if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'CHECK'})};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)applyUpdate()});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='UPDATED')applyUpdate()});
+  addEventListener('online',check);
+  setInterval(()=>{if(!pending||deferred)return;if(!busy())reloadNow();else showTop()},15000);
+  const register=()=>navigator.serviceWorker.register('./sw.js').then(async reg=>{
+    regRef=reg;check();setInterval(check,3600000);
+    try{if('periodicSync' in reg){const st=await navigator.permissions.query({name:'periodic-background-sync'});if(st.state==='granted')await reg.periodicSync.register('spotter-update',{minInterval:12*60*60*1000})}}catch(e){}
   }).catch(()=>{});
   if(document.readyState==='complete')register();else addEventListener('load',register);
 }
