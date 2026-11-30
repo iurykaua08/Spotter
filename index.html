@@ -40,7 +40,7 @@ a{color:inherit}
 .tt{flex:1;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
 #hBack[hidden]+.tt{padding-left:8px}
 #hAct{display:flex;align-items:center;gap:4px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:var(--nav);color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
 .nav .ni{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
 .nav a[aria-current=page]{color:var(--tx)}
@@ -49,12 +49,14 @@ a{color:inherit}
 .logo{width:30px;height:30px;background:var(--ac);border-radius:8px;display:grid;place-items:center;color:#F2F2F2}
 .snd{display:flex;align-items:center;gap:6px;height:44px;min-width:44px;justify-content:center;padding:0 10px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14px;cursor:pointer;color:var(--mut);white-space:nowrap}
 .snd.on{color:var(--acl)}
+a.snd{text-decoration:none}
 .snd:hover,.iconbtn:hover{background:var(--s2)}
 .net{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;font-size:14px;font-weight:600;background:var(--mut);color:var(--bg);text-align:center}
 .net.slow{background:var(--s3);color:var(--tx)}
 .net[hidden]{display:none}
 main{max-width:1080px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .stack{display:grid;gap:16px}
+.abk-list{gap:8px;max-height:52vh;overflow-y:auto;overscroll-behavior:contain}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
 .row-b{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .meta,.lbl,.small{color:var(--mut)}
@@ -88,6 +90,8 @@ main{max-width:1080px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .bar{height:6px;background:rgba(255,255,255,.28);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:#F2F2F2}
 .hero-m{font-size:16px;font-weight:600}
+.hlink{color:inherit;text-decoration:none}
+.wkd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wkd i{height:6px;border-radius:3px;background:rgba(255,255,255,.28)}.wkd i.on{background:#F2F2F2}.wkd i.td{outline:1px solid rgba(255,255,255,.7);outline-offset:1px}
 .gstep{display:inline-flex;gap:4px}
 .gstep button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#F2F2F2;cursor:pointer;font-weight:700;line-height:1}
 @media(max-width:480px){.hero-g{grid-template-columns:1fr 1fr}.hero-g .hs:first-child{grid-column:1/-1}}
@@ -448,6 +452,7 @@ body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom
     <button class="iconbtn" id="hBack" data-act="hback" type="button" aria-label="Voltar" hidden></button>
     <h1 class="tt" id="tt">Hoje</h1>
     <div id="hAct"></div>
+    <a class="snd" id="tmBtn" href="#timer" aria-label="Timer"></a>
     <button class="snd" id="sound" data-act="sound" type="button"></button>
     <a class="avbtn" id="avBtn" href="#perfil" aria-label="Perfil, peso e medidas"></a>
   </div>
@@ -1052,17 +1057,17 @@ function closeDlg(){if(dlg.open){if(dlg.close)dlg.close();else dlg.removeAttribu
 let pend=null,pendAlt=null;
 function ask(title,msg,ok,fn,opt={}){pend=fn;pendAlt=opt.alt||null;openDlg(esc(title),`<p>${esc(msg)}</p><div class="btns two">${opt.alt?`<button class="btn" data-act="alt" type="button">${esc(opt.altLabel)}</button>`:`<button class="btn" data-act="dlg-close" type="button">Cancelar</button>`}<button class="btn ${opt.danger?'danger':'pri'}" data-act="ok" type="button">${esc(ok)}</button></div>`)}
 
-const ROUTES=[['hoje','Hoje','home'],['exercicios','Exercícios','dumbbell'],['treino','Treino','list'],['timer','Timer','timer'],['calorias','Calorias','flame'],['historico','Histórico','chart']];
+const ROUTES=[['hoje','Hoje','home'],['exercicios','Exercícios','dumbbell'],['treino','Treino','list'],['calorias','Calorias','flame'],['historico','Histórico','chart']];
 let cur='hoje',first=true;
 function go(r){if(location.hash==='#'+r)route();else location.hash=r}
 function route(){
   cancelAnimationFrame(rafId);if(chartRO){chartRO.disconnect();chartRO=null}if(bodyRO){bodyRO.disconnect();bodyRO=null}
   const h=location.hash.slice(1)||'hoje';const skl=first||net()==='slow';first=false;
   if(h.startsWith('ex-')){cur='exercicios';setNav();renderAvBtn();renderSetPanel();renderDetail(h.slice(3));window.scrollTo(0,0);return}
-  cur=ROUTES.some(r=>r[0]===h)||h==='perfil'?h:'hoje';setNav();renderAvBtn();VIEWS[cur](skl);renderSetPanel();window.scrollTo(0,0);
+  cur=ROUTES.some(r=>r[0]===h)||h==='perfil'||h==='timer'?h:'hoje';setNav();renderAvBtn();VIEWS[cur](skl);renderSetPanel();window.scrollTo(0,0);
 }
 const rerender=()=>{if(location.hash.startsWith('#ex-'))renderDetail(location.hash.slice(4));else VIEWS[cur](false)};
-function setNav(){$('#nav').innerHTML=`<div class="nbrand"><span class="logo">${LOGO}</span>Spotter</div>`+ROUTES.map(([r,l,i])=>`<a href="#${r}"${r===cur?' aria-current="page"':''}><span class="ni">${icon(i)}</span><span>${l}</span></a>`).join('')}
+function setNav(){const tb=$('#tmBtn');if(tb){tb.innerHTML=icon('timer')+'<span>Timer</span>';tb.className='snd'+(cur==='timer'?' on':'');if(cur==='timer')tb.setAttribute('aria-current','page');else tb.removeAttribute('aria-current')}$('#nav').innerHTML=`<div class="nbrand"><span class="logo">${LOGO}</span>Spotter</div>`+ROUTES.map(([r,l,i])=>`<a href="#${r}"${r===cur?' aria-current="page"':''}><span class="ni">${icon(i)}</span><span>${l}</span></a>`).join('')}
 let backTo=null;
 function setHeader(title,o={}){$('#tt').textContent=title;backTo=o.back||null;const b=$('#hBack');b.hidden=!backTo;b.innerHTML=icon('chevL');$('#hAct').innerHTML=o.action||'';document.title=title==='Hoje'?'Spotter':title+' · Spotter'}
 const SND={som:['volume','Som ligado'],mudo:['volumeX','Mudo']};
@@ -1070,8 +1075,11 @@ function renderSound(){const m=S.settings.sound,b=$('#sound');b.className='snd'+
 
 function renderHoje(skl){setHeader('Hoje');const v=$('#view');if(skl)withSkel(v,skDash(),hojeHTML);else v.innerHTML=hojeHTML()}
 function hojeHTML(){
-  const d=today(),b=I(),st=streak(),tw=S.workouts.filter(w=>w.date===d).sort((a,c)=>c.ts-a.ts),mins=Math.round(tw.reduce((a,w)=>a+wMin(w),0)),wk=weekDone(),goal=S.settings.weeklyGoal,act=S.workouts.find(w=>w.status==='ativo'),{t,last}=suggestion(),trained=tw.some(isTrained);
-  const msg=trained?(mins>=b.goal?'Meta do dia batida.':`Treino registrado. Faltam ${b.goal-mins} min para a meta de hoje.`):st?`Treine hoje para chegar a ${st+1} dias seguidos.`:'Sequência zerada. Um treino hoje recomeça a contagem.';
+  const d=today(),b=I(),tw=S.workouts.filter(w=>w.date===d).sort((a,c)=>c.ts-a.ts),mins=Math.round(tw.reduce((a,w)=>a+wMin(w),0)),act=S.workouts.find(w=>w.status==='ativo'),{t,last}=suggestion(),trained=tw.some(isTrained);
+  const B=S.body||{},c=gainCalc(),okBody=c.kg&&B.height&&B.age,kcal=!okBody?null:c.target?{v:c.target,l:'kcal por dia para ganhar peso'}:{v:bmrOf(c.kg)*c.act[3],l:'kcal por dia para manter o peso'};
+  const water=c.kg?c.kg*.035+(trained?.5:0):null;
+  const ws=weekStart(d),done=new Set(S.workouts.filter(w=>isTrained(w)&&w.date>=ws&&w.date<=d).map(w=>w.date)),days=[...Array(7)].map((_,i)=>addDays(ws,i)),nd=done.size;
+  const msg=trained?'Treino de hoje registrado.':nd?`Você treinou ${nd} ${nd===1?'dia':'dias'} nesta semana.`:'Nenhum treino nesta semana ainda.';
   const rows=t.items.map(([ex,n,r])=>{const e=exById(ex),sets=tplSets(ex,n,r),s0=sets[0];const det=e.k==='carga'?`${sets.length} × ${s0.reps}${s0.kg?` · ${fmtN(s0.kg)} kg`:''}`:e.k==='distancia'?`cerca de ${fmtN(s0.km)} km`:`${sets.length} × ${s0.seg} s`;return `<li><span>${esc(e.n)}</span><span class="tn">${det}</span></li>`}).join('');
   const est=Math.round(fromTemplate(t).reduce((a,it)=>{const e=exById(it.ex);return a+(e.k==='distancia'?it.sets[0].min*60:it.sets.length*((e.k==='tempo'?it.sets[0].seg:45)+it.rest))},0)/60);
   const hs=b.hiit;
@@ -1079,9 +1087,9 @@ function hojeHTML(){
   ${act?`<button class="actbar" data-act="open-w" data-id="${act.id}">${icon('play')}<span class="grow"><span>Em andamento · <span class="tn" id="actTime">${fmtClock((Date.now()-act.startedAt)/1000)}</span></span><strong>${esc(act.title)}</strong></span><span>Voltar</span>${icon('chevR')}</button>`:''}
   <section class="hero"><p class="hero-d">${greet()}${S.body&&S.body.name?', '+esc(S.body.name):''} · ${fmtLong(d)}</p>
    <div class="hero-g">
-    <div class="hs"><span class="hv">${st}</span><span class="hl">${st===1?'dia seguido':'dias seguidos'}</span></div>
-    <div class="hs"><span class="hv">${mins}<small>/${b.goal} min</small></span><span class="hl">meta de hoje</span><div class="bar"><i style="width:${clamp(mins/b.goal*100,0,100)}%"></i></div></div>
-    <div class="hs"><span class="hv">${wk}<small>/${goal}</small></span><span class="hl">treinos na semana <span class="gstep"><button data-act="goal" data-d="-1" aria-label="Diminuir meta semanal">−</button><button data-act="goal" data-d="1" aria-label="Aumentar meta semanal">+</button></span></span><div class="bar"><i style="width:${clamp(wk/goal*100,0,100)}%"></i></div></div>
+    <a class="hs hlink" href="#calorias"><span class="hv">${kcal?kc(kcal.v):'—'}</span><span class="hl">${kcal?kcal.l:'Complete peso, altura e idade no Perfil'}</span></a>
+    <div class="hs"><span class="hv">${water?fmtN(Math.round(water*10)/10):'—'}<small> L</small></span><span class="hl">de água por dia${trained?' (com o treino de hoje)':''}</span></div>
+    <div class="hs"><span class="hv">${nd}<small>/7</small></span><span class="hl">dias treinados na semana</span><div class="wkd" aria-hidden="true">${days.map(x=>`<i class="${done.has(x)?'on':''}${x===d?' td':''}"></i>`).join('')}</div></div>
    </div><p class="hero-m">${msg}</p></section>
   <div class="dcol"><section class="card">
     <div><p class="lbl">Sugerido para hoje</p><h2>${esc(t.title)}</h2><p class="meta">${t.mod} · cerca de ${est} min · ${last?`último ${rel(last)}`:'ainda não feito'}</p></div>
@@ -1664,7 +1672,7 @@ function perfilHTML(){
    <div class="fld"><span>Sexo</span><div class="seg" id="sexSeg" role="group" aria-label="Sexo">${Object.entries(SEXL).map(([k,l])=>`<button data-act="sex" data-v="${k}" aria-pressed="${B.sex===k}">${l}</button>`).join('')}</div></div>
    <p class="small">Usados no avatar, no IMC, no gasto em repouso e na estimativa de gordura.</p></section>
    <div id="pfStats">${pfStats()}</div>
-   <section class="card"><h2>Onde seus dados ficam</h2><div id="cloudSt">${cloudHTML()}</div><div class="btns two"><button class="btn" data-act="bk-open">${icon('copy')}Copiar backup</button><button class="btn" data-act="bk-restore">${icon('rotate')}Restaurar backup</button></div></section></div></div>
+   <section class="card"><h2>Onde seus dados ficam</h2><div id="cloudSt">${cloudHTML()}</div><div id="abkSt">${abkHTML()}</div><div class="btns two"><button class="btn" data-act="bk-open">${icon('copy')}Copiar backup</button><button class="btn" data-act="bk-restore">${icon('rotate')}Restaurar backup</button></div><div class="btns"><button class="btn" data-act="abk-open">${icon('rotate')}Backups automáticos</button></div></section></div></div>
   <div class="hgrid"><section class="card"><h2>Peso</h2><div class="fig"><svg id="wChart" role="img" aria-label="Gráfico de evolução do peso"></svg></div></section>
    <section class="card"><h2>Medidas</h2><div id="pfMeas">${pfMeas()}</div></section></div>
   <section class="card ideal"><h2>Metas ideais para o seu perfil</h2><div id="pfIdeal" class="stack">${pfIdeal()}</div></section>
@@ -1737,6 +1745,38 @@ function backupModal(){
   openDlg('Backup dos dados',`<p class="small">Copie o texto abaixo e guarde onde quiser, como no bloco de notas ou num e-mail para você. Ele tem todos os treinos, medidas e ajustes.</p>
    <div class="fld"><label for="bkOut">Backup de ${fmtDate(today())}</label><textarea id="bkOut" readonly rows="6">${esc(JSON.stringify(S))}</textarea></div>
    <div class="btns two"><button class="btn" type="button" data-act="dlg-close">Fechar</button><button class="btn pri" type="button" data-act="bk-copy">${icon('copy')}Copiar backup</button></div>`);
+}
+const ABK={db:null,list:[],every:12*3600e3};
+const abkWhen=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
+function abkReq(mode,fn){return new Promise((ok,no)=>{if(!ABK.db)return no();const tx=ABK.db.transaction('snaps',mode),r=fn(tx.objectStore('snaps'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})}
+async function abkLoad(){ABK.list=((await abkReq('readonly',st=>st.getAll()))||[]).sort((a,b)=>b.at-a.at);const el=$('#abkSt');if(el)el.innerHTML=abkHTML()}
+async function abkTick(force){
+  if(!ABK.db)return;const last=ABK.list[0];if(!force&&last&&last.at<=Date.now()&&Date.now()-last.at<ABK.every)return;
+  try{save(false);await abkReq('readwrite',st=>st.put({at:Date.now(),n:S.workouts.length,data:JSON.stringify(S)}));
+    await abkLoad()}catch(e){}
+}
+function abkHTML(){
+  if(!ABK.db)return '<p class="small">Backup automático indisponível neste modo de abertura.</p>';
+  const l=ABK.list[0];if(!l)return '<p class="small">Backup automático a cada 12 horas. O primeiro está sendo feito agora.</p>';
+  const h=Math.min(12,Math.max(1,Math.ceil((l.at+ABK.every-Date.now())/3600e3)));
+  return `<p class="small">Backup automático a cada 12 horas, com todas as cópias guardadas (${ABK.list.length} até agora). Último: ${abkWhen(l.at)}, com ${l.n} treinos. Próximo em cerca de ${h} h.</p>`;
+}
+function initAutoBk(fresh){
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+  let rq;try{rq=indexedDB.open('spotter-bk',1)}catch(e){return}
+  rq.onupgradeneeded=()=>rq.result.createObjectStore('snaps',{keyPath:'at'});
+  rq.onsuccess=async()=>{ABK.db=rq.result;try{await abkLoad()}catch(e){return}
+    if(fresh&&ABK.list[0]){try{const d=JSON.parse(ABK.list[0].data);if(d&&Array.isArray(d.workouts)&&d.settings){S=d;fixState();save();stopRest();refreshAll();toast(`Dados recuperados do backup automático: ${S.workouts.length} treinos.`)}}catch(e){}}
+    abkTick();
+  };
+  setInterval(()=>abkTick(),10*60e3);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)abkTick()});
+}
+function abkModal(){
+  if(!ABK.list.length){toast('Ainda não há backups automáticos.');return}
+  openDlg('Backups automáticos',`<p class="small">Escolha um backup para voltar. Os dados atuais serão substituídos.</p>
+   <div class="stack abk-list">${ABK.list.map(b=>`<button class="btn" type="button" data-act="abk-apply" data-v="${b.at}">${icon('rotate')}${abkWhen(b.at)} · ${b.n} treinos</button>`).join('')}</div>
+   <div class="btns"><button class="btn" type="button" data-act="dlg-close">Fechar</button></div>`);
 }
 function restoreModal(){
   openDlg('Restaurar backup',`<p class="small">Cole o texto de um backup do Spotter. Os dados atuais serão substituídos pelos do backup.</p>
@@ -1818,6 +1858,9 @@ const ACT={
   'add-to-new':el=>{closeDlg();startWorkout({title:'Treino livre',mod:exById(el.dataset.ex).mod,items:[newItem(el.dataset.ex,false)]})},
   'bk-open':()=>backupModal(),
   'bk-restore':()=>restoreModal(),
+  'abk-open':()=>abkModal(),
+  'abk-apply':el=>{const b=ABK.list.find(x=>String(x.at)===el.dataset.v);if(!b)return;let d;try{d=JSON.parse(b.data)}catch(e){return}
+    S=d;fixState();save();closeDlg();stopRest();refreshAll();toast(`Backup restaurado: ${S.workouts.length} treinos.`)},
   'bk-copy':async()=>{const t=$('#bkOut');try{await navigator.clipboard.writeText(t.value);toast('Backup copiado.')}catch(e){t.focus();t.select();toast('Texto selecionado. Use copiar do seu aparelho.')}},
   'bk-apply':()=>{let d;try{d=JSON.parse($('#bkIn').value)}catch(e){$('#bkErr').textContent='Esse texto não é um backup válido do Spotter.';return}
     if(!d||!Array.isArray(d.workouts)||!d.settings){$('#bkErr').textContent='Esse texto não é um backup válido do Spotter.';return}
@@ -1940,9 +1983,9 @@ addEventListener('pagehide',()=>save(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(false)});
 document.addEventListener('pointerdown',()=>ac(),{once:true});
 
-S=load()||seed();
+const loaded=load();S=loaded||seed();
 fixState();
-renderNet();renderSound();setNav();route();renderRest();save(false);initCloud();
+renderNet();renderSound();setNav();route();renderRest();save(false);initCloud();initAutoBk(!loaded);
 function initPWA(){
   if(!('serviceWorker' in navigator))return;
   const okHost=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
