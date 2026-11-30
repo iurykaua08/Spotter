@@ -40,7 +40,7 @@ a{color:inherit}
 .tt{flex:1;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
 #hBack[hidden]+.tt{padding-left:8px}
 #hAct{display:flex;align-items:center;gap:4px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:var(--nav);color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
 .nav .ni{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
 .nav a[aria-current=page]{color:var(--tx)}
@@ -396,6 +396,9 @@ body.setting{padding-bottom:calc(var(--nav) + 230px + env(safe-area-inset-bottom
 .macros>div{display:grid;gap:2px}.macros b{font-size:20px}.macros span:last-child{font-size:13px;color:var(--mut)}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
 .gbar{background:var(--s2)}.gbar i{background:var(--ac)}
+
+@media(max-width:420px){.nav a{font-size:11px}.nav .ni{width:46px}}
+@media(min-width:1000px){.cal{max-width:760px}}
 .splash{position:fixed;inset:0;z-index:200;background:#121212;color:#F2F2F2;display:grid;place-items:center;transition:opacity .35s,visibility .35s}
 .splash.out{opacity:0;visibility:hidden}
 .sp-in{display:grid;justify-items:center;gap:18px;animation:pop .35s ease-out both}
@@ -805,7 +808,7 @@ function closeDlg(){if(dlg.open){if(dlg.close)dlg.close();else dlg.removeAttribu
 let pend=null,pendAlt=null;
 function ask(title,msg,ok,fn,opt={}){pend=fn;pendAlt=opt.alt||null;openDlg(esc(title),`<p>${esc(msg)}</p><div class="btns two">${opt.alt?`<button class="btn" data-act="alt" type="button">${esc(opt.altLabel)}</button>`:`<button class="btn" data-act="dlg-close" type="button">Cancelar</button>`}<button class="btn ${opt.danger?'danger':'pri'}" data-act="ok" type="button">${esc(ok)}</button></div>`)}
 
-const ROUTES=[['hoje','Hoje','home'],['exercicios','Exercícios','dumbbell'],['treino','Treino','list'],['timer','Timer','timer'],['historico','Histórico','chart']];
+const ROUTES=[['hoje','Hoje','home'],['exercicios','Exercícios','dumbbell'],['treino','Treino','list'],['timer','Timer','timer'],['calorias','Calorias','flame'],['historico','Histórico','chart']];
 let cur='hoje',first=true;
 function go(r){if(location.hash==='#'+r)route();else location.hash=r}
 function route(){
@@ -1369,6 +1372,13 @@ function gainOut(){
   ${prog!=null?`<h3>Progresso da meta</h3><div class="bar gbar"><i style="width:${prog}%"></i></div><p class="small tn">${fmtN(g.start)} kg em ${fmtDate(g.startDate)} → ${fmtN(c.kg)} kg hoje → meta ${fmtN(c.goal)} kg (${Math.round(prog)}%)</p>`:''}
   <p class="small">Cálculo: gasto em repouso pela fórmula Mifflin-St Jeor, multiplicado pelo nível de atividade, mais cerca de 7.700 kcal por kg a ganhar. Pese-se na mesma condição toda semana: se o peso não subir em 2 semanas, some 150 kcal por dia; se subir rápido demais, tire 150. É uma estimativa e não substitui um nutricionista.</p>`;
 }
+function renderCalorias(){
+  setHeader('Calorias');const B=S.body;
+  $('#view').innerHTML=`<div class="stack cal"><p class="meta">Quanto comer por dia para chegar ao peso que você quer, calculado com o seu perfil.</p>
+  ${gainCard()}
+  <section class="card"><div class="row-b"><div><h2>Dados usados no cálculo</h2><p class="meta tn">${B.age} anos · ${fmtN(B.height)} cm · ${SEXL[B.sex]||'Sexo não informado'}${B.sex==='n'?' (média entre masculino e feminino)':''}</p></div><a class="btn sm" href="#perfil">${icon('edit')}Editar no Perfil</a></div>
+  <button class="btn pri" data-act="body-add">${icon('plus')}Registrar peso de hoje</button></section></div>`;
+}
 function gainCard(){
   const g=gainState(),sug=actSuggest(),kg=kgAt();
   return `<section class="card gain"><h2>Calorias para ganhar peso</h2>
@@ -1390,7 +1400,6 @@ function perfilHTML(){
    <section class="card"><h2>Onde seus dados ficam</h2><div id="cloudSt">${cloudHTML()}</div><div class="btns two"><button class="btn" data-act="bk-open">${icon('copy')}Copiar backup</button><button class="btn" data-act="bk-restore">${icon('rotate')}Restaurar backup</button></div></section></div></div>
   <div class="hgrid"><section class="card"><h2>Peso</h2><div class="fig"><svg id="wChart" role="img" aria-label="Gráfico de evolução do peso"></svg></div></section>
    <section class="card"><h2>Medidas</h2><div id="pfMeas">${pfMeas()}</div></section></div>
-  ${gainCard()}
   <section class="card ideal"><h2>Metas ideais para o seu perfil</h2><div id="pfIdeal" class="stack">${pfIdeal()}</div></section>
   <section class="card"><h2>Registros</h2><div id="pfLog">${pfLog()}</div></section>`;
 }
@@ -1523,7 +1532,7 @@ function nameModal(first){
 }
 function greet(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 
-const VIEWS={hoje:renderHoje,exercicios:renderExercicios,treino:renderTreino,timer:renderTimer,historico:renderHistorico,perfil:renderPerfil};
+const VIEWS={hoje:renderHoje,exercicios:renderExercicios,treino:renderTreino,timer:renderTimer,historico:renderHistorico,perfil:renderPerfil,calorias:renderCalorias};
 const ACT={
   intensity:el=>{S.settings.intensity=el.dataset.v;S.settings.hiit={...INT[el.dataset.v].hiit};save();rerender();toast(`Intensidade ${INT[el.dataset.v].label.toLowerCase()}: descanso de ${I().rest} s.`)},
   goal:el=>{S.settings.weeklyGoal=clamp(S.settings.weeklyGoal+(+el.dataset.d),1,7);save();rerender()},
@@ -1645,7 +1654,7 @@ document.addEventListener('submit',e=>{
     const bad=Object.entries(m).find(([k,v])=>v<10||v>250);if(bad){$('#bErr').textContent='Confira a medida de '+PARTS.find(p=>p[0]===bad[0])[1].toLowerCase()+': use centímetros.';return}
     const id=f.dataset.id,e=id?S.body.log.find(x=>x.id===id):S.body.log.find(x=>x.date===date);
     if(e&&!id){if(kgv)e.kg=r1(kgv);e.m=Object.assign(e.m||{},m)}else if(e){e.date=date;e.kg=kgv?r1(kgv):null;e.m=m}else S.body.log.push({id:uid(),date,kg:kgv?r1(kgv):null,m});
-    save();closeDlg();refreshPerfil();toast('Registro salvo. Avatar atualizado.')}
+    save();closeDlg();refreshPerfil();if(cur==='calorias')renderCalorias();toast('Registro salvo. Avatar atualizado.')}
   if(f.id==='exForm'){const n=$('#eN').value.trim();if(!n){$('#eErr').textContent='Dê um nome ao exercício.';$('#eN').focus();return}
     const k=$('#eK').value,ex={id:'c'+uid(),n,mod:$('#eM').value,g:$('#eG').value,k,a:k==='distancia'?'corrida':k==='tempo'?'jump':'stand',steps:[],tip:'',custom:1};
     S.customEx.push(ex);const w=openW();
