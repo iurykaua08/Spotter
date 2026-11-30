@@ -1269,14 +1269,25 @@ function geom(b){
   const lg=[[d+th,.49],[d+th*.96,.58],[d+ca*.82,.73],[d+ca,.81],[d+ca*.55,.935],[d+ca*.6,.985],[d+ca*.6+7*s,.998],[d-ca*.62,.998],[d-ca*.6,.94],[d-ca*.85,.81],[d-ca*.75,.73],[Math.max(.5,d-th*.85),.6],[Math.max(.5,d-th),.53]];
   const a0=Math.max(sh-ar*.55,ch+ar*.85),a1=Math.max(a0+2*s,hp+fa*.75,wa+fa*1.2),ax=f=>a0+(a1-a0)*clamp((f-.2)/.33,0,1);
   const am=[[sh*.9,.172],[ax(.22)+ar,.215],[ax(.3)+ar*.96,.3],[ax(.37)+ar*.82,.37],[ax(.42)+fa,.42],[ax(.52)+fa*.6,.52],[ax(.52)-fa*.6,.52],[ax(.42)-fa*.9,.42],[ax(.37)-ar*.75,.37],[ax(.28)-ar*.85,.28],[ax(.23)-ar*.6,.23]];
-  const sl=[[sh*.9,.168],[ax(.22)+ar*1.05,.215],[ax(.3)+ar*1.04,.305],[ax(.3)-ar*.95,.305],[ax(.24)-ar*.75,.24]];
-  const shp=[[hp*.99,.465],[hp*1.02,.5],[d+th*1.05,.63],[Math.max(1,d-th*1.02),.63],[0,.57]];
+  const ease=1.2+Hp*.006,TW=[[.2,sh],[.27,ch],[.335,(ch+wa)/2],[.4,wa],[.45,(wa+hp)/2],[.5,hp]];
+  const tw=f=>{if(f<=TW[0][0])return TW[0][1];for(let i=0;i<TW.length-1;i++){const[a,x]=TW[i],[c,y]=TW[i+1];if(f<=c)return x+(y-x)*(f-a)/(c-a)}return TW[TW.length-1][1]};
+  const sw=f=>Math.max(tw(f),ch-(ch-tw(f))*.45)+ease,hemW=Math.max(sw(.485),tw(.485)+ease);
+  const sO=ax(.3)+ar*1.04+ease,sI=ax(.3)-ar-ease*.6;
+  const sm=P=>{let o='';for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];o+=` C${r1(p1[0]+(p2[0]-p0[0])/6)},${r1(p1[1]+(p2[1]-p0[1])/6)} ${r1(p2[0]-(p3[0]-p1[0])/6)},${r1(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}return o};
+  const mir=P=>P.map(([x,y])=>[r1(2*cx-x),y]).reverse(),Lp=p=>` L${p[0]},${p[1]}`;
+  const sA=R([[nk*1.12,.137],[sh*.97,.171],[ax(.21)+ar*1.08+ease*.6,.205],[sO,.3]]),sB=R([[sI,.3],[ax(.255)-ar*.72,.252],[sw(.27),.27],[sw(.335),.335],[sw(.4),.4],[sw(.45),.45],[hemW,.488]]);
+  const shirtD=`M${cx},${Y(.168)}`+Lp(sA[0])+sm(sA)+Lp(sB[0])+sm(sB)+Lp([cx,Y(.49)])+Lp(mir(sB)[0])+sm(mir(sB))+Lp(mir(sA)[0])+sm(mir(sA))+'Z';
+  const lin=Math.max(.8,d-th*.9-ease),lout=d+th*.96+ease;
+  const shO=R([[Math.max(tw(.462),hp*.97)+ease,.462],[hp+ease,.5],[d+th*.985+ease,.55],[lout,.625]]),shI=R([[lin,.625],[0,.566]]);
+  const shortsD=`M${shO[0][0]},${shO[0][1]}`+sm(shO)+Lp(shI[0])+Lp(shI[1])+Lp(mir(shI)[1])+Lp(mir(shO)[0])+sm(mir(shO))+'Z';
+  const seam=(a,c,f)=>[r1(cx+a),Y(f),r1(cx+c),Y(f)];
   const poly=P=>'M'+P.map(p=>p.join(',')).join(' L')+'Z';
   return {s,Hp,top,foot,cx,d,ca,
     torso:cr([...R(tP),[cx,Y(.56)],...Lr(tP),[cx,Y(.135)]]),
-    shirt:cr([[cx,Y(.168)],...R(sP),[cx,Y(.484)],...Lr(sP)]),
-    legR:cr(R(lg)),legL:cr(Lm(lg)),armR:cr(R(am)),armL:cr(Lm(am)),slR:cr(R(sl)),slL:cr(Lm(sl)),
-    shorts:poly([...R(shp),...Lr(shp.slice(0,4))]),
+    shirt:shirtD,
+    seams:[seam(sI+1,sO-1,.296),seam(-sO+1,-sI-1,.296),seam(-hemW+2,hemW-2,.482)],legSeams:[seam(lin+1,lout-1,.619),seam(-lout+1,-lin-1,.619)],
+    legR:cr(R(lg)),legL:cr(Lm(lg)),armR:cr(R(am)),armL:cr(Lm(am)),
+    shorts:shortsD,
     hands:[[r1(cx+ax(.555)),Y(.555)],[r1(cx-ax(.555)),Y(.555)]],hr:[r1(fa*.72),r1(Hp*.034)],
     neck:[r1(cx-nk*.85),Y(.11),r1(nk*1.7),r1(Y(.16)-Y(.11))],
     head:{x:cx,y:Y(.068),rx:r1(Hp*.046),ry:r1(Hp*.064)}};
@@ -1292,7 +1303,8 @@ function avatarInner(b,ghost){
   s+=P(g.armR,skin2)+P(g.armL,skin2)+g.hands.map(([hx,hy])=>`<ellipse cx="${hx}" cy="${hy}" rx="${g.hr[0]}" ry="${g.hr[1]}" fill="${skin2}"/>`).join('');
   s+=P(g.torso,skin)+`<rect x="${g.neck[0]}" y="${g.neck[1]}" width="${g.neck[2]}" height="${g.neck[3]}" fill="${skin}"/>`;
   s+=`<ellipse cx="${r1(x-rx)}" cy="${r1(y+ry*.1)}" rx="${r1(rx*.18)}" ry="${r1(ry*.22)}" fill="${skin}"/><ellipse cx="${r1(x+rx)}" cy="${r1(y+ry*.1)}" rx="${r1(rx*.18)}" ry="${r1(ry*.22)}" fill="${skin}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
-  s+=P(g.slR,'#006DD9')+P(g.slL,'#006DD9')+P(g.shirt,'#006DD9')+P(g.shorts,'#2E2E2E');
+  const ln=(L,c)=>L.map(([a,b2,c2,d2])=>`<line x1="${a}" y1="${b2}" x2="${c2}" y2="${d2}" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`).join('');
+  s+=P(g.shorts,'#121212')+ln(g.legSeams,'#2E2E2E')+P(g.shirt,'#006DD9')+ln(g.seams,'#005CB8');
   const k=b.sex==='n'?1.08:1;
   s+=b.sex==='f'?P(`M${r1(x-rx*1.08)},${r1(y+ry*.35)} C${r1(x-rx*1.25)},${r1(y-ry*1.4)} ${r1(x+rx*1.25)},${r1(y-ry*1.4)} ${r1(x+rx*1.08)},${r1(y+ry*.35)} C${r1(x+rx*.9)},${r1(y-ry*.4)} ${r1(x-rx*.4)},${r1(y-ry*.65)} ${r1(x-rx*1.08)},${r1(y+ry*.35)}Z`,hair,' stroke="#808080" stroke-width=".8"')
    :P(`M${r1(x-rx*1.04*k)},${r1(y-ry*.05)} C${r1(x-rx*1.1*k)},${r1(y-ry*1.35*k)} ${r1(x+rx*1.1*k)},${r1(y-ry*1.35*k)} ${r1(x+rx*1.04*k)},${r1(y-ry*.05)} C${r1(x+rx*.7)},${r1(y-ry*.55)} ${r1(x-rx*.5)},${r1(y-ry*.6)} ${r1(x-rx*1.04*k)},${r1(y-ry*.05)}Z`,hair,' stroke="#808080" stroke-width=".8"');
