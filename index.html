@@ -405,10 +405,12 @@ body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom
 @media(max-width:420px){.nav a{font-size:11px}.nav .ni{width:46px}}
 @media(min-width:1000px){.cal{max-width:760px}}
 
-.upd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:#181818;border-bottom:1px solid #2E2E2E;font-size:14px;font-weight:600}
+.upd-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;padding:8px max(10px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#181818;border-bottom:1px solid #2E2E2E;font-size:14px;font-weight:600}
 .upd-top[hidden]{display:none}
-.upd-t{display:flex;align-items:center;gap:8px}.upd-t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
-.upd-b{display:flex;gap:8px;margin-left:auto}.upd-b .btn{min-height:36px;padding:0 12px;font-size:14px}
+.upd-t{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.upd-t::before{flex:none}.upd-t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.upd-b{display:flex;gap:8px;margin-left:auto}.upd-b .btn{min-height:36px;padding:0 10px;font-size:13px;white-space:nowrap}.upd-b{flex:none}
+.upd-l{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:374px){.upd-x{display:none}}
 .splash{position:fixed;inset:0;z-index:200;background:#121212;color:#F2F2F2;display:grid;place-items:center;transition:opacity .35s,visibility .35s}
 .splash.out{opacity:0;visibility:hidden}
 .sp-in{display:grid;justify-items:center;gap:18px;animation:pop .35s ease-out both}
@@ -447,7 +449,7 @@ body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom
 <header class="top">
   <div id="net" class="net" role="status" hidden></div>
   <div id="store" class="net" role="alert" hidden></div>
-  <div id="updTop" class="upd-top" role="status" hidden><span class="upd-t">Nova versão pronta</span><span class="upd-b"><button type="button" class="btn sm" id="updLater">Adiar</button><button type="button" class="btn pri sm" id="updNow">Atualizar agora</button></span></div>
+  <div id="updTop" class="upd-top" role="status" hidden><span class="upd-t"><span class="upd-l">Atualização<span class="upd-x"> disponível</span></span></span><span class="upd-b"><button type="button" class="btn sm" id="updLater">Adiar</button><button type="button" class="btn pri sm" id="updNow">Atualizar agora</button></span></div>
   <div class="top-in">
     <button class="iconbtn" id="hBack" data-act="hback" type="button" aria-label="Voltar" hidden></button>
     <h1 class="tt" id="tt">Hoje</h1>
@@ -1991,11 +1993,9 @@ function initPWA(){
   const okHost=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
   if(!okHost||window.claude)return;
   const hadController=!!navigator.serviceWorker.controller;let pending=false,reloading=false,regRef=null,deferred=false;
-  const workoutBusy=()=>S.workouts.some(w=>w.status==='ativo')||['prep','work','rest'].includes(H.phase);
-  const top=$('#updTop'),showTop=()=>{if(top&&!deferred&&workoutBusy())top.hidden=false};
-  const busy=()=>S.workouts.some(w=>w.status==='ativo')||(dlg&&dlg.open)||['prep','work','rest'].includes(H.phase)||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  const top=$('#updTop'),showTop=()=>{if(top&&!deferred)top.hidden=false};
   const reloadNow=()=>{if(reloading)return;reloading=true;save(false);location.reload()};
-  const applyUpdate=()=>{pending=true;if(document.hidden||!busy())reloadNow();else showTop()};
+  const applyUpdate=()=>{pending=true;if(document.hidden)reloadNow();else showTop()};
   $('#updNow').addEventListener('click',reloadNow);
   $('#updLater').addEventListener('click',()=>{deferred=true;top.hidden=true;toast('A atualização entra quando você sair do app.')});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)reloadNow();else if(!document.hidden)check()});
@@ -2003,7 +2003,6 @@ function initPWA(){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)applyUpdate()});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='UPDATED')applyUpdate()});
   addEventListener('online',check);
-  setInterval(()=>{if(!pending||deferred)return;if(!busy())reloadNow();else showTop()},15000);
   const register=()=>navigator.serviceWorker.register('./sw.js').then(async reg=>{
     regRef=reg;check();setInterval(check,3600000);
     try{if('periodicSync' in reg){const st=await navigator.permissions.query({name:'periodic-background-sync'});if(st.state==='granted')await reg.periodicSync.register('spotter-update',{minInterval:12*60*60*1000})}}catch(e){}
