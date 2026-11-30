@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spotter-v9';
+const CACHE_NAME = 'spotter-v11';
 const CACHE_PREFIX = 'spotter-';
 
 const PRECACHE = [
@@ -21,7 +21,7 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
       cache.addAll(PRECACHE.map(url => new Request(url, { cache: 'reload' })))
-    )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -36,8 +36,48 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'CHECK') event.waitUntil(refreshAll());
 });
+
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'spotter-update') event.waitUntil(refreshAll());
+});
+
+let refreshing = null;
+function refreshAll() {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      let changed = false;
+      for (const url of PRECACHE) {
+        if (url === './') continue;
+        try {
+          const fresh = await fetch(new Request(url, { cache: 'no-store' }));
+          if (!fresh.ok) continue;
+          const old = await cache.match(url);
+          const freshText = await fresh.clone().text();
+          const oldText = old ? await old.text() : null;
+          if (freshText !== oldText) {
+            await cache.put(url, fresh.clone());
+            if (url === './index.html') await cache.put('./', fresh.clone());
+            if (url === './index.html' || url === './manifest.json') changed = true;
+          }
+        } catch (e) {}
+      }
+      if (changed) {
+        const list = await self.clients.matchAll({ type: 'window' });
+        list.forEach(c => c.postMessage({ type: 'UPDATED' }));
+      }
+      try { await self.registration.update(); } catch (e) {}
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
 
 function cacheable(request, response) {
   if (!response) return false;
@@ -54,7 +94,10 @@ async function putInCache(request, response) {
 
 async function handleNavigation(request) {
   const cached = await caches.match(request, { ignoreSearch: true }) || await caches.match('./index.html') || await caches.match('./');
-  if (cached) return cached;
+  if (cached) {
+    refreshAll();
+    return cached;
+  }
   try {
     const response = await fetch(request);
     if (response.ok) putInCache('./index.html', response.clone());
