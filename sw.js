@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spotter-v11';
+const CACHE_NAME = 'spotter-v12';
 const CACHE_PREFIX = 'spotter-';
 
 const PRECACHE = [
@@ -20,7 +20,9 @@ const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloud
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(PRECACHE.map(url => new Request(url, { cache: 'reload' })))
+      Promise.all(PRECACHE.map(url =>
+        cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
+      ))
     ).then(() => self.skipWaiting())
   );
 });
