@@ -1,0 +1,90 @@
+const CACHE_NAME = 'spotter-v2';
+const CACHE_PREFIX = 'spotter-';
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png'
+];
+
+const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(PRECACHE.map(url => new Request(url, { cache: 'reload' })))
+    )
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+function cacheable(request, response) {
+  if (!response) return false;
+  if (response.type === 'opaque') return RUNTIME_HOSTS.includes(new URL(request.url).hostname);
+  return response.ok;
+}
+
+async function putInCache(request, response) {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response);
+  } catch (e) {}
+}
+
+async function handleNavigation(request) {
+  const cached = await caches.match(request, { ignoreSearch: true }) || await caches.match('./index.html') || await caches.match('./');
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (response.ok) putInCache('./index.html', response.clone());
+    return response;
+  } catch (e) {
+    return new Response('<!DOCTYPE html><meta charset="utf-8"><title>Spotter</title><body style="font-family:system-ui;background:#121212;color:#F2F2F2;display:grid;place-items:center;height:100vh;margin:0"><p>Sem internet. Abra o Spotter uma vez com conexão para ele funcionar offline.</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+}
+
+async function handleAsset(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (cacheable(request, response)) putInCache(request, response.clone());
+    return response;
+  } catch (e) {
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin && !RUNTIME_HOSTS.includes(url.hostname)) return;
+  if (sameOrigin && url.pathname.endsWith('/sw.js')) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(handleNavigation(request));
+    return;
+  }
+  event.respondWith(handleAsset(request));
+});
