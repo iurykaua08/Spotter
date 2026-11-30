@@ -323,8 +323,9 @@ body{padding-left:224px;padding-bottom:32px}body.resting{padding-bottom:170px}
 .sp-st button{height:44px;border:0;border-radius:8px;background:var(--s2);font-size:20px;font-weight:700;cursor:pointer;color:var(--tx)}
 .sp-st .in{height:44px;font-size:20px}
 .setpanel .btn.big{min-height:50px}
-body.setting{padding-bottom:calc(var(--nav) + 230px + env(safe-area-inset-bottom))}
-@media(min-width:900px){.setpanel{left:240px;bottom:16px}body.setting{padding-bottom:250px}}
+.sp-x{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-x .btn{min-height:40px;font-size:14px;padding:0 8px;color:var(--mut)}.sp-x .btn:hover{color:var(--tx)}.sp-x .ic{width:16px;height:16px}
+body.setting{padding-bottom:calc(var(--nav) + 285px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.setpanel{left:240px;bottom:16px}body.setting{padding-bottom:300px}}
 .rb-why{font-size:12px;color:var(--acl)!important;white-space:normal!important;overflow:visible!important}
 .eff{display:grid;gap:8px}
 .eff-b{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--s2);cursor:pointer;text-align:left;color:var(--tx)}
@@ -1339,6 +1340,14 @@ function nextModal(w,it,first){
    <button class="btn" data-act="dlg-close">${S.rest?'Esperar o descanso':'Depois'}</button>`);
   const d=$('#nxDemo');if(d)animate(d,e);
 }
+function pruneW(w){w.items.forEach(it=>{it.sets=it.sets.filter(x=>x.done)});w.items=w.items.filter(it=>it.sets.length)}
+function endWorkoutNow(w){pruneW(w);finishW(w);SP.focus=null;SP.sid=null;toast(`Treino concluído: ${wSets(w)} ${wSets(w)===1?'série':'séries'}${wVol(w)?`, ${fmtN(Math.round(wVol(w)))} kg de volume`:''}.`);renderTreino()}
+function askEndWorkout(w){
+  const pend=w.items.reduce((a,it)=>a+it.sets.filter(x=>!x.done).length,0),done=wSets(w);
+  if(!done){ask('Encerrar sem séries feitas?','Nenhuma série foi concluída, então o treino será descartado.','Descartar treino',()=>{S.workouts=S.workouts.filter(x=>x!==w);S.openId=null;SP.focus=null;SP.sid=null;save();stopRest();renderTreino();toast('Treino descartado.')},{altLabel:'Continuar treinando',alt:()=>{}});return}
+  if(!pend){closeDlg();endWorkoutNow(w);return}
+  ask('Encerrar treino?',`${done} ${done===1?'série feita fica salva':'séries feitas ficam salvas'}. ${pend} ${pend===1?'série não feita sai':'séries não feitas saem'} do registro.`,'Encerrar treino',()=>endWorkoutNow(w),{altLabel:'Continuar treinando',alt:()=>{}});
+}
 function doneModal(w){openDlg('Treino completo',`<p>Todas as ${wTotal(w)} séries de "${esc(w.title)}" estão feitas${wVol(w)?`, com ${fmtN(Math.round(wVol(w)))} kg de volume`:''}.</p><div class="btns two"><button class="btn" data-act="dlg-close">Continuar treinando</button><button class="btn pri" data-act="w-finish">${icon('check')}Concluir treino</button></div>`)}
 function afterEffort(w,it){
   if(!w||w.status!=='ativo'){closeDlg();return}
@@ -1358,7 +1367,8 @@ function renderSetPanel(){
   el.className='setpanel'+(SP.fresh?' fresh':'');SP.fresh=false;
   el.innerHTML=`<div class="sp-top"><div class="sp-l"><strong>${esc(e.n)}</strong><span>Série ${it.sets.indexOf(s)+1} de ${it.sets.length} · em execução</span></div><span class="sp-t" id="spT">${fmtClock((Date.now()-SP.start)/1000)}</span></div>
   <div class="sp-f${k==='tempo'?' one':''}">${fl}</div>
-  <button class="btn pri big" data-act="sp-finish" ${a}>${icon('check')}Finalizar série</button>`;
+  <button class="btn pri big" data-act="sp-finish" ${a}>${icon('check')}Finalizar série</button>
+  <div class="sp-x"><button class="btn sm" data-act="sp-end-ex" data-i="${it.id}">${icon('skip')}Encerrar exercício</button><button class="btn sm" data-act="sp-end-w">${icon('stop')}Encerrar treino</button></div>`;
 }
 
 const H={phase:'idle',round:0,endAt:0,left:null,dur:0,last:null,started:0,finished:0};
@@ -1816,7 +1826,12 @@ const ACT={
   'set-prev':el=>{const{w,it,s}=findSet(el.dataset.i,el.dataset.s);if(!s)return;const l=lastSession(it.ex,w.id),p=l&&l.sets[it.sets.indexOf(s)];if(!p)return;for(const f of ['kg','reps','km','min','seg'])if(p[f]!=null)s[f]=p[f];save();refreshItem(w,it)},
   'w-back':()=>{S.openId=null;save();renderTreino();window.scrollTo(0,0)},
   'w-edit':()=>regModal(openW()),
-  'w-finish':()=>{const w=openW();if(!w)return;finishW(w);toast(`Treino concluído: ${wSets(w)} séries${wVol(w)?`, ${fmtN(Math.round(wVol(w)))} kg de volume`:''}.`);renderTreino()},
+  'w-finish':()=>{const w=openW();if(w)askEndWorkout(w)},
+  'sp-end-w':()=>{const w=openW();if(w)askEndWorkout(w)},
+  'sp-end-ex':el=>{const w=openW(),it=w&&w.items.find(x=>x.id===el.dataset.i);if(!it)return;const n=exById(it.ex).n,pend=it.sets.filter(x=>!x.done).length,done=it.sets.length-pend;
+    ask('Encerrar exercício?',`${n}: ${pend} ${pend===1?'série não feita sai':'séries não feitas saem'} do treino.${done?` ${done===1?'A série feita continua salva':`As ${done} séries feitas continuam salvas`}.`:' Como nenhuma série foi feita, o exercício sai do treino.'}`,'Encerrar e seguir',()=>{
+      it.sets=it.sets.filter(x=>x.done);if(!it.sets.length)w.items=w.items.filter(x=>x!==it);SP.focus=null;SP.sid=null;if(S.rest)S.rest=null;save();stopRest();renderTreino();toast(`${n} encerrado.`);
+      const nx=curSet(w);setTimeout(()=>{if(nx)nextModal(w,nx.it);else if(wSets(w))doneModal(w)},250)},{altLabel:'Continuar',alt:()=>{}})},
   'w-del':()=>{const w=openW();if(!w)return;ask('Excluir treino?',`"${w.title}" e todas as séries dele serão apagados.`,'Excluir',()=>{S.workouts=S.workouts.filter(x=>x.id!==w.id);if(w.status==='ativo')stopRest();S.openId=null;save();renderTreino();toast('Treino excluído.')},{danger:1})},
   'w-addex':()=>pickerModal(),
   'pick-ex':el=>{const w=openW();if(!w)return;const it=newItem(el.dataset.ex,w.status==='feito',w.id);w.items.push(it);PICKED=it.id;save();renderTreino();const q=$('#pq');$('#pl').innerHTML=pickList(q?q.value:'');toast(`${exById(it.ex).n} adicionado.`)},
