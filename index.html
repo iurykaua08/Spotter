@@ -380,6 +380,22 @@ body.setting{padding-bottom:calc(var(--nav) + 230px + env(safe-area-inset-bottom
 .upd{position:fixed;z-index:80;left:8px;right:8px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 8px);max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:12px;background:#181818;border:1px solid #2E2E2E;color:var(--tx);font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .upd[hidden]{display:none}
 @media(min-width:900px){.upd{left:240px;bottom:16px}}
+
+.frow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.frow3{grid-template-columns:1fr 1fr}.frow3 .fld:first-child{grid-column:1/-1}}
+.g-now{min-height:46px;display:flex;align-items:center;font-size:18px;font-weight:700}
+.gain-big{display:grid;gap:2px;padding:16px;border-radius:12px;background:var(--ac);color:var(--tx)}
+.gain-big .lbl{color:var(--tx);opacity:.85}
+.gain-big b{font-size:clamp(32px,8vw,44px);font-weight:800;line-height:1.05}
+.gain-rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.gain-ok{padding:14px;border-radius:12px;background:var(--act);border:1px solid var(--ac);font-weight:600}
+.macro{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--s2)}
+.macro i{display:block;height:100%}
+.m-p{background:var(--ac)}.m-c{background:var(--acl)}.m-f{background:var(--mut)}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.macros>div{display:grid;gap:2px}.macros b{font-size:20px}.macros span:last-child{font-size:13px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gbar{background:var(--s2)}.gbar i{background:var(--ac)}
 .splash{position:fixed;inset:0;z-index:200;background:#121212;color:#F2F2F2;display:grid;place-items:center;transition:opacity .35s,visibility .35s}
 .splash.out{opacity:0;visibility:hidden}
 .sp-in{display:grid;justify-items:center;gap:18px;animation:pop .35s ease-out both}
@@ -1319,6 +1335,49 @@ function pfLog(){
   const L=bLog().reverse();if(!L.length)return '<p class="empty">Nenhum registro ainda.</p>';
   return `<div class="wlist">${L.map(e=>{const ms=PARTS.filter(([k])=>e.m&&e.m[k]);return `<div class="wrow" style="cursor:default"><span class="grow"><strong class="tn">${fmtDay(e.date)}</strong><span class="meta tn">${e.kg?fmtN(e.kg)+' kg':'Sem peso'}${ms.length?' · '+ms.map(([k,l])=>`${l} ${fmtN(e.m[k])}`).join(' · '):''}</span></span><button class="iconbtn" data-act="body-edit" data-id="${e.id}" aria-label="Editar registro de ${fmtDate(e.date)}">${icon('edit')}</button><button class="iconbtn" data-act="body-del" data-id="${e.id}" aria-label="Excluir registro de ${fmtDate(e.date)}">${icon('trash')}</button></div>`}).join('')}</div>`;
 }
+const ACTV=[['sed','Sedentário','pouco ou nenhum exercício',1.2],['leve','Leve','treino 1 a 3 vezes por semana',1.375],['mod','Moderado','treino 3 a 5 vezes por semana',1.55],['alto','Alto','treino 6 ou 7 vezes por semana',1.725],['atleta','Muito alto','treino pesado todo dia ou trabalho físico',1.9]];
+function actSuggest(){const since=addDays(today(),-27),n=S.workouts.filter(w=>w.status==='feito'&&w.date>=since).length/4;return n<1?'sed':n<3?'leve':n<5.5?'mod':n<7?'alto':'atleta'}
+function bmrOf(kg){const B=S.body,m=10*kg+6.25*B.height-5*B.age;return B.sex==='m'?m+5:B.sex==='f'?m-161:m-78}
+const gainState=()=>S.body.gain||(S.body.gain={goal:null,weeks:null,act:null,start:null,startDate:null});
+function gainCalc(){
+  const B=S.body,g=gainState(),kg=kgAt(),act=ACTV.find(a=>a[0]===(g.act||actSuggest()));
+  if(!kg)return {err:'Registre seu peso atual em "Registrar peso e medidas" para calcular.'};
+  if(!g.goal)return {kg,act,empty:true};
+  const won=g.start!=null&&g.start<g.goal&&kg>=g.goal;if(g.goal<=kg)return {kg,act,err:won?`Meta de ${fmtN(g.goal)} kg alcançada. Defina uma nova meta para continuar.`:`A meta precisa ser maior que o seu peso atual (${fmtN(kg)} kg).`,reached:won};
+  if(g.goal>kg*1.5)return {kg,act,err:`Meta muito distante do peso atual. Use até ${fmtN(Math.floor(kg*1.5))} kg e ajuste depois.`};
+  const recWeeks=Math.max(4,Math.ceil((g.goal-kg)/(kg*.004))),weeks=g.weeks||recWeeks,perWeek=(g.goal-kg)/weeks,pct=perWeek/kg*100;
+  const bmr=bmrOf(kg),tdee=bmr*act[3],surplus=perWeek*7700/7,target=tdee+surplus;
+  const prot=2*kg,fat=target*.25/9,carb=Math.max(0,(target-prot*4-fat*9)/4);
+  const rate=pct<=.25?['Lento','Ganho bem limpo, com pouca gordura. Bom para quem já está mais definido.']:pct<=.5?['Recomendado','Bom equilíbrio entre ganhar massa e acumular pouca gordura.']:pct<=1?['Rápido','Parte do ganho tende a virar gordura. Funciona se a pressa for maior que a definição.']:['Muito rápido','Boa parte do ganho vira gordura. Considere um prazo maior.'];
+  return {kg,act,goal:g.goal,weeks,recWeeks,perWeek,pct,bmr,tdee,surplus,target,prot,fat,carb,rate,end:addDays(today(),Math.round(weeks*7)),g};
+}
+const kc=v=>fmtN(Math.round(v/10)*10);
+function gainOut(){
+  const c=gainCalc();
+  if(c.err)return `<p class="${c.reached?'gain-ok':'empty'}">${esc(c.err)}</p>`;
+  if(c.empty){const tdee=bmrOf(c.kg)*c.act[3];return `<p class="empty">Digite a meta de peso para ver quantas calorias comer por dia. Hoje você gasta cerca de <strong>${kc(tdee)} kcal</strong> para manter ${fmtN(c.kg)} kg.</p>`}
+  const st=(v,l,sub,cls='')=>`<div class="stat ${cls}"><b>${v}</b><span class="lbl">${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const tot=c.prot*4+c.fat*9+c.carb*4,pp=x=>Math.round(x/tot*100);
+  const g=c.g,prog=g.start&&g.goal>g.start&&g.startDate!==today()?clamp((c.kg-g.start)/(g.goal-g.start)*100,0,100):null;
+  return `<div class="gain-big"><span class="lbl">Coma por dia</span><b class="tn">${kc(c.target)} kcal</b><span>para chegar a ${fmtN(c.goal)} kg em ${c.weeks} ${c.weeks===1?'semana':'semanas'}, por volta de ${fmtDate(c.end)}</span></div>
+  <div class="statg three">${st(kc(c.tdee),'kcal de manutenção',`Gasto em repouso ${kc(c.bmr)} × atividade ${fmtN(c.act[3])}`)}${st('+'+kc(c.surplus),'kcal de superávit','Por dia, acima da manutenção')}${st('+'+fmtN(Math.round(c.perWeek*100)/100)+' kg','por semana',`${fmtN(Math.round(c.pct*100)/100)}% do seu peso`)}</div>
+  <p class="gain-rate"><span class="pill${c.rate[0]==='Recomendado'?' ativo':''}">Ritmo ${c.rate[0].toLowerCase()}</span> ${c.rate[1]}${g.weeks&&g.weeks!==c.recWeeks?` <button class="btn sm" data-act="gain-rec">Usar prazo recomendado: ${c.recWeeks} semanas</button>`:''}</p>
+  ${c.surplus>1000?'<p class="small"><strong>Atenção:</strong> superávit acima de 1.000 kcal por dia é difícil de comer e costuma virar mais gordura que músculo.</p>':''}
+  <h3>Macronutrientes por dia</h3>
+  <div class="macro" role="img" aria-label="Proteína ${pp(c.prot*4)}%, carboidratos ${pp(c.carb*4)}%, gordura ${pp(c.fat*9)}%"><i class="m-p" style="width:${pp(c.prot*4)}%"></i><i class="m-c" style="width:${pp(c.carb*4)}%"></i><i class="m-f" style="width:${pp(c.fat*9)}%"></i></div>
+  <div class="macros"><div><span class="dot m-p"></span><b class="tn">${Math.round(c.prot)} g</b><span>Proteína · 2 g por kg</span></div><div><span class="dot m-c"></span><b class="tn">${Math.round(c.carb)} g</b><span>Carboidratos · o restante</span></div><div><span class="dot m-f"></span><b class="tn">${Math.round(c.fat)} g</b><span>Gordura · 25% das calorias</span></div></div>
+  ${prog!=null?`<h3>Progresso da meta</h3><div class="bar gbar"><i style="width:${prog}%"></i></div><p class="small tn">${fmtN(g.start)} kg em ${fmtDate(g.startDate)} → ${fmtN(c.kg)} kg hoje → meta ${fmtN(c.goal)} kg (${Math.round(prog)}%)</p>`:''}
+  <p class="small">Cálculo: gasto em repouso pela fórmula Mifflin-St Jeor, multiplicado pelo nível de atividade, mais cerca de 7.700 kcal por kg a ganhar. Pese-se na mesma condição toda semana: se o peso não subir em 2 semanas, some 150 kcal por dia; se subir rápido demais, tire 150. É uma estimativa e não substitui um nutricionista.</p>`;
+}
+function gainCard(){
+  const g=gainState(),sug=actSuggest(),kg=kgAt();
+  return `<section class="card gain"><h2>Calorias para ganhar peso</h2>
+   <div class="frow3"><div class="fld"><span>Peso atual</span><output class="g-now tn">${kg?fmtN(kg)+' kg':'—'}</output></div>
+   <div class="fld"><label for="gGoal">Meta (kg)</label><input id="gGoal" inputmode="decimal" autocomplete="off" value="${g.goal?fIn(g.goal):''}" placeholder="${kg?fIn(Math.round(kg+5)):'75'}"></div>
+   <div class="fld"><label for="gWeeks">Prazo (semanas)</label><input id="gWeeks" inputmode="numeric" autocomplete="off" value="${g.weeks||''}" placeholder="Recomendado"></div></div>
+   <div class="fld"><label for="gAct">Nível de atividade</label><select id="gAct">${ACTV.map(a=>`<option value="${a[0]}"${(g.act||sug)===a[0]?' selected':''}>${a[1]}: ${a[2]}${a[0]===sug?' (pelos seus treinos)':''}</option>`).join('')}</select></div>
+   <div id="gOut" class="stack">${gainOut()}</div></section>`;
+}
 function perfilHTML(){
   const B=S.body;
   return `<div class="pf"><section class="card" id="pfAv">${pfAv()}</section>
@@ -1331,12 +1390,13 @@ function perfilHTML(){
    <section class="card"><h2>Onde seus dados ficam</h2><div id="cloudSt">${cloudHTML()}</div><div class="btns two"><button class="btn" data-act="bk-open">${icon('copy')}Copiar backup</button><button class="btn" data-act="bk-restore">${icon('rotate')}Restaurar backup</button></div></section></div></div>
   <div class="hgrid"><section class="card"><h2>Peso</h2><div class="fig"><svg id="wChart" role="img" aria-label="Gráfico de evolução do peso"></svg></div></section>
    <section class="card"><h2>Medidas</h2><div id="pfMeas">${pfMeas()}</div></section></div>
+  ${gainCard()}
   <section class="card ideal"><h2>Metas ideais para o seu perfil</h2><div id="pfIdeal" class="stack">${pfIdeal()}</div></section>
   <section class="card"><h2>Registros</h2><div id="pfLog">${pfLog()}</div></section>`;
 }
 const wData=()=>({pts:bLog().filter(e=>e.kg).map(e=>({d:e.date,v:e.kg,pr:false})),unit:'kg'});
 function afterPerfil(){const s=$('#wChart');if(!s)return;if(!S.body.name&&!S.body.askedName){S.body.askedName=true;save();setTimeout(()=>nameModal(true),150)}if(bodyRO)bodyRO.disconnect();bodyRO=new ResizeObserver(()=>drawChart(s,wData()));bodyRO.observe(s)}
-function refreshPerfil(){const a=$('#pfAv');if(!a)return;a.innerHTML=pfAv();$('#pfStats').innerHTML=pfStats();$('#pfMeas').innerHTML=pfMeas();$('#pfIdeal').innerHTML=pfIdeal();$('#pfLog').innerHTML=pfLog();const s=$('#wChart');if(s)drawChart(s,wData());renderAvBtn()}
+function refreshPerfil(){const a=$('#pfAv');if(!a)return;a.innerHTML=pfAv();$('#pfStats').innerHTML=pfStats();$('#pfMeas').innerHTML=pfMeas();$('#pfIdeal').innerHTML=pfIdeal();{const go=$('#gOut');if(go)go.innerHTML=gainOut();const gn=document.querySelector('.g-now');if(gn){const k=kgAt();gn.textContent=k?fmtN(k)+' kg':'—'}}$('#pfLog').innerHTML=pfLog();const s=$('#wChart');if(s)drawChart(s,wData());renderAvBtn()}
 const skPerfil=()=>`<div class="pf"><section class="card sk-c">${sk('100%',380,'border-radius:12px')}${sk('60%',16)}${sk('100%',56,'border-radius:10px')}</section><div class="stack"><section class="card sk-c">${sk('40%',22)}${sk('100%',46)}${sk('100%',46)}</section><div class="statg three">${Array.from({length:6},()=>`<div class="stat sk-c">${sk('50%',30)}${sk('70%',12)}</div>`).join('')}</div></div></div>`;
 function renderPerfil(skl){setHeader('Perfil',{back:'#hoje'});const v=$('#view');if(skl)withSkel(v,skPerfil(),perfilHTML,afterPerfil);else{v.innerHTML=perfilHTML();afterPerfil()}}
 function bodyModal(id){
@@ -1502,6 +1562,7 @@ const ACT={
   'w-addex':()=>pickerModal(),
   'pick-ex':el=>{const w=openW();if(!w)return;const it=newItem(el.dataset.ex,w.status==='feito',w.id);w.items.push(it);PICKED=it.id;save();renderTreino();const q=$('#pq');$('#pl').innerHTML=pickList(q?q.value:'');toast(`${exById(it.ex).n} adicionado.`)},
   'pick-done':()=>{closeDlg();const c=PICKED&&$('#it-'+PICKED);PICKED=null;c&&c.scrollIntoView({block:'center'})},
+  'gain-rec':()=>{gainState().weeks=null;save();const w=$('#gWeeks');if(w)w.value='';$('#gOut').innerHTML=gainOut()},
   'chart-ex':el=>{HS.ex=el.dataset.ex;const y=window.scrollY;$('#hb').innerHTML=histHTML();afterHist();window.scrollTo(0,y)},
   'rout-new':()=>routModal(),
   'rout-edit':el=>routModal(el.dataset.id),
@@ -1554,10 +1615,12 @@ document.addEventListener('input',e=>{
   if(t.id==='q'){F.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#exList');if(!l)return;if(net()==='slow')withSkel(l,skList(4),exListHTML);else l.innerHTML=exListHTML()},180);return}
   if(t.id==='pq'){$('#pl').innerHTML=pickList(t.value)}
   if(t.id==='rq'){$('#rl').innerHTML=regList(t.value)}
+  if(t.id==='gGoal'||t.id==='gWeeks'){const g=gainState();if(t.id==='gGoal'){const v=num(t.value);const nv=v>=25&&v<=350?r1(v):null;if(nv!==g.goal){g.goal=nv;g.start=nv?kgAt():null;g.startDate=nv?today():null}}else{const v=Math.round(num(t.value));g.weeks=v>=1&&v<=260?v:null}saveSoon();$('#gOut').innerHTML=gainOut();return}
   if(t.id==='chartQ'){HS.q=t.value;$('#chartOpts').innerHTML=chartOpts(t.value)}
   if(t.id==='roq'){$('#rol').innerHTML=roList(t.value)}
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='gAct'){gainState().act=t.value;save();$('#gOut').innerHTML=gainOut();return}
   if(t.id==='pName'){S.body.name=t.value.trim().replace(/\s+/g,' ');save();refreshPerfil();return}
   if(t.id==='pAge'||t.id==='pH'){const a=t.id==='pAge',v=num(t.value),lim=a?[10,100]:[120,230];
     if(!v||v<lim[0]||v>lim[1]){toast(a?'Idade entre 10 e 100 anos.':'Altura em cm, entre 120 e 230.');t.value=a?S.body.age:fIn(S.body.height);return}
