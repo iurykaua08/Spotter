@@ -584,6 +584,8 @@ dialog{border-color:transparent;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .chip[aria-pressed=true] .cc{background:color-mix(in srgb,var(--on) 10%,transparent)}
 @media(max-width:359px){table{font-size:12.5px}th{font-size:11.5px}th,td{padding:8px 3px}}
 @media(max-width:359px){td.r,th.r{white-space:normal}}
+.sh-list{gap:8px}.sh-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:12px;background:var(--s2);cursor:pointer}.sh-row input{flex:none;width:22px;height:22px;accent-color:var(--ac)}.sh-row span{display:grid;min-width:0;overflow-wrap:anywhere}
+.sh-list .card{background:var(--s2)}.sh-list h3{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -642,6 +644,8 @@ chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
 play:'<path d="M7 4v16l13-8z"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+send:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+inbox:'<path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/>',
 copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
 trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
 x:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -1379,6 +1383,7 @@ function renderTreino0(){
     v.innerHTML=`<div class="stack">
     ${act.length?`<section class="card"><h2>Em andamento</h2><div class="wlist">${act.map(wRow).join('')}</div></section>`:''}
     <div class="row-b"><h2>Meus treinos</h2><button class="btn pri sm" data-act="rout-new">${icon('plus')}Novo treino</button></div>
+    <div class="btns two"><button class="btn" data-act="sh-open">${icon('send')}Compartilhar</button><button class="btn" data-act="sh-import">${icon('inbox')}Importar</button></div>
     <div class="routs">${S.routines.map(routCard).join('')||'<p class="empty">Nenhum treino salvo. Crie o primeiro.</p>'}</div>
     <div class="btns two"><button class="btn big" data-act="start-free">${icon('plus')}Treino livre</button><button class="btn big" data-act="open-reg">${icon('clip')}Registrar treino já feito</button></div>
     <section class="card"><h2>Recentes</h2>${rec.length?`<div class="wlist">${rec.map(wRow).join('')}</div>`:'<p class="empty">Nenhum treino registrado.</p>'}</section></div>`;return}
@@ -1415,6 +1420,73 @@ function routCard(r){
   return `<article class="card rout"><div class="it-h">${plate(r.mod)}<div><h3>${esc(r.name)}</h3><p class="meta">${esc(r.mod)} · ${r.items.length} ${r.items.length===1?'exercício':'exercícios'}${last?` · último ${rel(last)}`:''}</p></div><button class="iconbtn" data-act="rout-menu" data-id="${r.id}" aria-label="Opções de ${esc(r.name)}"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
   ${r.items.length?`<ol class="sug-l">${r.items.map(it=>`<li><span>${esc(exById(it[0]).n)}</span><span class="tn">${routLine(it)}</span></li>`).join('')}</ol>`:'<p class="empty">Sem exercícios. Toque em Editar para montar.</p>'}
   <div class="btns two"><button class="btn pri" data-act="rout-start" data-id="${r.id}"${r.items.length?'':' disabled'}>${icon('play')}Começar</button><button class="btn" data-act="rout-edit" data-id="${r.id}">${icon('edit')}Editar</button></div></article>`;
+}
+/* Compartilhar e importar treinos: um .txt legível que termina com uma linha que o app entende. Só vão os treinos salvos; histórico, peso e medidas ficam no aparelho. */
+const SH_MARK='SPOTTER-TREINOS:',SH_MAX=300000;
+let IMP=null;
+const shText=v=>String(v??'').replace(/\s+/g,' ').trim().slice(0,50);
+const shKnown=id=>allEx().some(e=>e.id===id);
+function shBuild(list){
+  const custom=new Map(),routs=list.map(r=>({name:r.name,mod:r.mod,items:r.items.filter(it=>shKnown(it[0])).map(it=>{const c=S.customEx.find(e=>e.id===it[0]);if(c)custom.set(c.id,{id:c.id,n:c.n,mod:c.mod,g:c.g,eq:c.eq,k:c.k});return [it[0],it[1],it[2]]})}));
+  const body=routs.map(r=>`${shText(r.name)} (${r.mod})\n${r.items.map(it=>`- ${shText(exById(it[0]).n)}: ${routLine(it)}`).join('\n')}`).join('\n\n');
+  return `Treinos do Spotter\n\n${body}\n\nPara colocar no app: abra o Spotter, vá em Treino, toque em Importar e escolha este arquivo ou cole este texto inteiro.\n\n${SH_MARK}${JSON.stringify({v:1,routines:routs,ex:[...custom.values()]})}\n`;
+}
+function shRead(text){
+  if(!text||!text.trim())return {err:'Escolha um arquivo ou cole o texto dos treinos.'};
+  if(text.length>SH_MAX)return {err:'Esse arquivo é grande demais para ser uma lista de treinos.'};
+  let raw=text.trim();const m=[...raw.matchAll(/^[ \t>]*SPOTTER-TREINOS:/gm)].pop();
+  if(m)raw=raw.slice(m.index+m[0].length);
+  let d;try{d=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))}catch(e){return {err:'Não achei treinos nesse texto. Ele precisa estar inteiro, até a última linha.'}}
+  if(d&&Array.isArray(d.workouts))return {err:'Esse é um backup completo. Para usar, vá em Perfil e restaure o backup.'};
+  if(!d||d.v!==1||!Array.isArray(d.routines))return {err:'Não achei treinos nesse texto.'};
+  const custom=new Map((Array.isArray(d.ex)?d.ex:[]).slice(0,200).filter(e=>e&&typeof e.id==='string'&&shText(e.n)).map(e=>{const k=Object.keys(KINDS).includes(e.k)?e.k:'carga';
+    return [e.id,{n:shText(e.n),mod:MODS.includes(e.mod)?e.mod:'Musculação',g:GROUPS.includes(e.g)?e.g:'Corpo inteiro',eq:EQS.includes(e.eq)?e.eq:'Sem equipamento',k}]}));
+  const int=(v,a,b,d)=>Number.isFinite(+v)?clamp(Math.round(+v),a,b):d;let lost=0;
+  const list=d.routines.slice(0,50).map(r=>{if(!r||!Array.isArray(r.items))return null;
+    const items=r.items.slice(0,40).map(it=>{if(!Array.isArray(it))return null;const c=custom.get(it[0]),e=c||EXS.find(x=>x.id===it[0]);if(!e){lost++;return null}
+      return {id:c?null:e.id,c:c||null,k:e.k,n:int(it[1],1,20,e.k==='distancia'?1:3),r:e.k==='carga'?int(it[2],1,50,10):0}}).filter(Boolean);
+    return items.length?{name:shText(r.name)||'Treino',mod:MODS.includes(r.mod)?r.mod:'Musculação',items}:null}).filter(Boolean);
+  if(!list.length)return {err:'Nenhum exercício desse arquivo existe nesta versão do app. Atualize o Spotter e tente de novo.'};
+  return {list,lost};
+}
+const shKey=(name,k,mod)=>[name.toLowerCase(),k,mod].join('|');
+const shSig=items=>JSON.stringify(items.map(([ex,n,r])=>{const c=S.customEx.find(e=>e.id===ex);return [c?shKey(c.n,c.k,c.mod):ex,n,r]}));
+const shSigIn=r=>JSON.stringify(r.items.map(i=>[i.c?shKey(i.c.n,i.c.k,i.c.mod):i.id,i.n,i.r]));
+const shHas=r=>S.routines.some(x=>(x.name===r.name||x.name===r.name+' (importado)')&&shSig(x.items)===shSigIn(r));
+function shAdd(list){
+  let added=0;
+  for(const r of list){if(shHas(r))continue;
+    const items=r.items.map(i=>{let id=i.id;if(i.c){const key=shKey(i.c.n,i.c.k,i.c.mod);let ex=S.customEx.find(e=>shKey(e.n,e.k,e.mod)===key);
+      if(!ex){ex={id:'c'+uid(),...i.c,a:i.k==='distancia'?'corrida':i.k==='tempo'?'polichinelo':'stand',steps:[],tip:'',custom:1};S.customEx.push(ex)}id=ex.id}return [id,i.n,i.r]});
+    S.routines.push({id:'r'+uid(),name:S.routines.some(x=>x.name===r.name)?r.name+' (importado)':r.name,mod:r.mod,items});added++}
+  if(added)save();return added;
+}
+const shFile=txt=>new File([txt],'treinos-spotter-'+today()+'.txt',{type:'text/plain'});
+function shCanSend(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[shFile('x')]}))}catch(e){return false}}
+function shareModal(id){
+  const L=(S.routines||[]).filter(r=>r.items.some(it=>shKnown(it[0])));
+  if(!L.length){toast('Crie um treino antes de compartilhar.');return}
+  openDlg('Compartilhar treinos',`<p class="small">Vão os nomes, exercícios, séries e repetições. Histórico, peso e medidas não vão.</p>
+   <div class="stack sh-list">${L.map(r=>`<label class="sh-row"><input type="checkbox" class="sh-ck" value="${esc(r.id)}"${!id||r.id===id?' checked':''}><span><strong>${esc(r.name)}</strong><span class="meta">${esc(r.mod)} · ${r.items.length} ${r.items.length===1?'exercício':'exercícios'}</span></span></label>`).join('')}</div>
+   <p class="small" id="shErr" role="alert"></p>
+   <div class="stack">${shCanSend()?`<button class="btn pri big" type="button" data-act="sh-send">${icon('send')}Enviar arquivo</button>`:''}<div class="btns two"><button class="btn${shCanSend()?'':' pri'}" type="button" data-act="sh-file">Baixar arquivo</button><button class="btn" type="button" data-act="sh-copy">Copiar texto</button></div></div>`);
+}
+function shPicked(){const ids=new Set([...document.querySelectorAll('.sh-ck:checked')].map(x=>x.value)),L=S.routines.filter(r=>ids.has(r.id));if(!L.length){$('#shErr').textContent='Marque pelo menos um treino.';return null}$('#shErr').textContent='';return L}
+function shDownload(L){const a=document.createElement('a'),f=shFile(shBuild(L));a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Arquivo baixado.')}
+function shSend(){const L=shPicked();if(!L)return;navigator.share({files:[shFile(shBuild(L))],title:'Treinos do Spotter'}).then(()=>closeDlg()).catch(e=>{if(e&&e.name!=='AbortError')shDownload(L)})}
+function shCopy(){const L=shPicked();if(!L)return;const t=shBuild(L),fail=()=>{const e=$('#shErr');if(e)e.textContent='Não consegui copiar. Use Baixar arquivo.'};
+  if(!navigator.clipboard){fail();return}navigator.clipboard.writeText(t).then(()=>{closeDlg();toast('Texto copiado. Cole na conversa.')},fail)}
+function importModal(){
+  IMP=null;openDlg('Importar treinos',`<div class="fld"><label for="shIn">Arquivo que você recebeu</label><input id="shIn" type="file" accept=".txt,.json,text/plain,application/json"></div>
+   <div class="fld"><label for="shTx">Ou cole o texto inteiro</label><textarea id="shTx" rows="6" placeholder="Cole aqui"></textarea></div><p class="small" id="shErr" role="alert"></p>
+   <div class="btns two"><button class="btn" type="button" data-act="dlg-close">Cancelar</button><button class="btn pri" type="button" data-act="sh-read">Continuar</button></div>`);
+}
+function shPreview(text){
+  const x=shRead(text);if(x.err){const e=$('#shErr');if(e)e.textContent=x.err;return}
+  IMP=x.list;const novos=x.list.filter(r=>!shHas(r)).length;
+  openDlg('Conferir treinos',`<div class="stack sh-list">${x.list.map(r=>`<div class="card"><h3>${esc(r.name)}</h3><p class="meta">${esc(r.mod)}${shHas(r)?' · você já tem este':''}</p><ol class="sug-l">${r.items.map(i=>`<li><span>${esc(i.c?i.c.n:exById(i.id).n)}</span><span class="tn">${i.k==='carga'?`${i.n} × ${i.r}`:i.k==='tempo'?`${i.n} ${i.n===1?'série':'séries'}`:'distância'}</span></li>`).join('')}</ol></div>`).join('')}</div>
+   ${x.lost?`<p class="small">${x.lost} ${x.lost===1?'exercício não existe':'exercícios não existem'} nesta versão do app e ${x.lost===1?'ficou':'ficaram'} de fora.</p>`:''}
+   <div class="btns two"><button class="btn" type="button" data-act="dlg-close">Cancelar</button><button class="btn pri" type="button" data-act="sh-add"${novos?'':' disabled'}>${novos?`Adicionar ${novos} ${novos===1?'treino':'treinos'}`:'Você já tem todos'}</button></div>`);
 }
 let RE=null;
 const mstep=(k,i,v,lab)=>`<div class="mstep"><button type="button" data-act="ro-step" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Menos ${lab}">−</button><span class="tn">${v} ${lab}</span><button type="button" data-act="ro-step" data-i="${i}" data-k="${k}" data-d="1" aria-label="Mais ${lab}">+</button></div>`;
@@ -2297,10 +2369,17 @@ const ACT={
   'no-food':el=>{const D=dietState(),v=el.dataset.v;D.no=D.no.includes(v)?D.no.filter(x=>x!==v):[...D.no,v];save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
   'gain-rec':()=>{gainState().term=null;save();const w=$('#gTerm');if(w)w.value='';$('#gOut').innerHTML=gainOut()},
   'chart-ex':el=>{HS.ex=el.dataset.ex;const y=window.scrollY;$('#hb').innerHTML=histHTML();afterHist();window.scrollTo(0,y)},
+  'sh-open':el=>shareModal(el.dataset.id),
+  'sh-send':()=>shSend(),
+  'sh-file':()=>{const L=shPicked();if(L){shDownload(L);closeDlg()}},
+  'sh-copy':()=>shCopy(),
+  'sh-import':()=>importModal(),
+  'sh-read':()=>shPreview($('#shTx').value),
+  'sh-add':()=>{if(!IMP)return;const n=shAdd(IMP);IMP=null;closeDlg();go('treino');toast(`${n} ${n===1?'treino adicionado':'treinos adicionados'}.`)},
   'rout-new':()=>routModal(),
   'rout-edit':el=>routModal(el.dataset.id),
   'rout-start':el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r||!r.items.length)return;closeDlg();startWorkout({title:r.name,mod:r.mod,tpl:r.id,items:fromTemplate(asTpl(r))})},
-  'rout-menu':el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;const a=`data-id="${r.id}"`;openDlg(esc(r.name),`<div class="sheet"><button data-act="rout-start" ${a}${r.items.length?'':' disabled'}>${icon('play')}Começar agora</button><button data-act="rout-edit" ${a}>${icon('edit')}Editar</button><button data-act="rout-dup" ${a}>${icon('copy')}Duplicar</button><button data-act="rout-del" ${a}>${icon('trash')}Excluir</button></div>`)},
+  'rout-menu':el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;const a=`data-id="${r.id}"`;openDlg(esc(r.name),`<div class="sheet"><button data-act="rout-start" ${a}${r.items.length?'':' disabled'}>${icon('play')}Começar agora</button><button data-act="rout-edit" ${a}>${icon('edit')}Editar</button><button data-act="rout-dup" ${a}>${icon('copy')}Duplicar</button><button data-act="sh-open" ${a}>${icon('send')}Compartilhar</button><button data-act="rout-del" ${a}>${icon('trash')}Excluir</button></div>`)},
   'rout-dup':el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;const c={id:'r'+uid(),name:r.name+' (cópia)',mod:r.mod,items:r.items.map(x=>[...x])};S.routines.splice(S.routines.indexOf(r)+1,0,c);save();closeDlg();renderTreino();toast('Treino duplicado.')},
   'rout-del':el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;ask('Excluir treino?',`"${r.name}" sai da lista. Os treinos já feitos com ele continuam no histórico.`,'Excluir',()=>{S.routines=S.routines.filter(x=>x!==r);save();renderTreino();toast('Treino excluído.')},{danger:1})},
   'ro-add':el=>{const e=exById(el.dataset.ex);RE.items.push([e.id,e.k==='distancia'?1:3,e.k==='carga'?10:0]);roRefresh()},
@@ -2354,6 +2433,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='fG'||t.id==='fE'){F[t.id==='fG'?'g':'eq']=t.value;refreshFilters();return}
+  if(t.id==='shIn'){const f=t.files&&t.files[0];if(!f)return;const fail=m=>{const e=$('#shErr');if(e)e.textContent=m};if(f.size>SH_MAX){fail('Esse arquivo é grande demais para ser uma lista de treinos.');return}f.text().then(shPreview).catch(()=>fail('Não consegui ler esse arquivo.'));return}
   if(t.id==='bkFile'){const f=t.files&&t.files[0];if(f)f.text().then(x=>{const o=$('#bkIn');if(o)o.value=x;$('#bkErr').textContent='Arquivo carregado. Toque em Restaurar para aplicar.'}).catch(()=>{$('#bkErr').textContent='Não consegui ler esse arquivo.'});return}
   if(t.id==='gAct'){gainState().act=t.value;save();$('#gOut').innerHTML=gainOut();return}
   if(t.id==='pName'){S.body.name=t.value.trim().replace(/\s+/g,' ');save();refreshPerfil();return}
