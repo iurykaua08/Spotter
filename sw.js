@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spotter-v15';
+const CACHE_NAME = 'spotter-v17';
 const CACHE_PREFIX = 'spotter-';
 
 const PRECACHE = [
@@ -94,11 +94,31 @@ async function putInCache(request, response) {
   } catch (e) {}
 }
 
+/* Ao abrir, busca a versão mais nova. Sem internet, ou se demorar, usa a cópia guardada. */
+async function fromNetwork(request, ms) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), ms);
+  try {
+    const response = await fetch(request.url, { cache: 'no-cache', signal: stop.signal });
+    if (!response.ok || response.redirected || !(response.headers.get('content-type') || '').includes('text/html')) return null;
+    const text = await response.clone().text();
+    if (!text.includes('id="splash"')) return null;
+    await putInCache('./index.html', response.clone());
+    await putInCache('./', response.clone());
+    return response;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function handleNavigation(request) {
   const cached = await caches.match(request, { ignoreSearch: true }) || await caches.match('./index.html') || await caches.match('./');
   if (cached) {
+    const fresh = await fromNetwork(request, 2500);
     refreshAll();
-    return cached;
+    return fresh || cached;
   }
   try {
     const response = await fetch(request);

@@ -16,7 +16,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141414'/%3E%3Crect x='6' y='29' width='52' height='6' rx='3' fill='%238C8C8C'/%3E%3Crect x='11' y='22' width='7' height='20' rx='2.5' fill='%23F5F5F5'/%3E%3Crect x='19' y='14' width='8' height='36' rx='3' fill='%23FFD21F'/%3E%3Crect x='37' y='14' width='8' height='36' rx='3' fill='%23FFD21F'/%3E%3Crect x='46' y='22' width='7' height='20' rx='2.5' fill='%23F5F5F5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD21F'/%3E%3Crect x='6' y='29' width='52' height='6' rx='3' fill='%236B5300'/%3E%3Crect x='11' y='22' width='7' height='20' rx='2.5' fill='%23141414'/%3E%3Crect x='19' y='14' width='8' height='36' rx='3' fill='%23141414'/%3E%3Crect x='37' y='14' width='8' height='36' rx='3' fill='%23141414'/%3E%3Crect x='46' y='22' width='7' height='20' rx='2.5' fill='%23141414'/%3E%3C/svg%3E">
 <style>
 /* Spotter: preto com amarelo. Amarelo é ação e destaque; vermelho, azul e verde só marcam modalidade.
    Fonte Archivo (OFL) embutida: mais larga nos títulos e números. Escuro é o padrão; claro e automático em Perfil. */
@@ -587,6 +587,10 @@ dialog{border-color:transparent;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .sh-list{gap:8px}.sh-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:12px;background:var(--s2);cursor:pointer}.sh-row input{flex:none;width:22px;height:22px;accent-color:var(--ac)}.sh-row span{display:grid;min-width:0;overflow-wrap:anywhere}
 .sh-list .card{background:var(--s2)}.sh-list h3{overflow-wrap:anywhere}
 .my-it{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.my-it h3{overflow-wrap:anywhere}#mine{display:grid;gap:10px}
+.ttw{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}.ttw .tt{flex:none;margin:0;max-width:100%;line-height:1.15}.clk{font-size:13px;font-weight:700;line-height:1.2;color:var(--acl);padding-left:8px}
+@media(max-width:379px){.clk{padding-left:4px}}
+@media(max-width:339px){#hAct:not(:empty)~#avBtn{display:none}}
+.splash{background:#FFD21F;color:#141414}.splash .bb .r,.splash .bb .y{background:#141414}.splash .bb .b{background:#333333}.splash .bb u{background:#6B5300}.splash .sp-by span{color:#4A3A00}.splash .sp-by b{color:#141414}
 </style>
 </head>
 <body>
@@ -597,7 +601,7 @@ dialog{border-color:transparent;box-shadow:0 20px 60px rgba(0,0,0,.35)}
   <div id="updTop" class="upd-top" role="status" hidden><span class="upd-t"><span class="upd-l">Atualização<span class="upd-x"> disponível</span></span></span><span class="upd-b"><button type="button" class="btn sm" id="updLater">Adiar</button><button type="button" class="btn pri sm" id="updNow">Atualizar agora</button></span></div>
   <div class="top-in">
     <button class="iconbtn" id="hBack" data-act="hback" type="button" aria-label="Voltar" hidden></button>
-    <h1 class="tt" id="tt">Hoje</h1>
+    <div class="ttw"><h1 class="tt" id="tt">Hoje</h1><time class="clk tn" id="clk" aria-label="Hora atual"></time></div>
     <div id="hAct"></div>
     <a class="snd" id="tmBtn" href="#timer" aria-label="Timer"></a>
     <button class="snd" id="sound" data-act="sound" type="button"></button>
@@ -1769,7 +1773,7 @@ function drawChart(svg,data=chartData){
   svg.innerHTML=`${g}<polyline points="${line}" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round"/>${dots}<text x="${r1(Math.min(lx,W-R))}" y="${r1(Math.max(14,ly-12))}" text-anchor="end" font-size="14" font-weight="700" fill="var(--tx)">${fmtN(lp.v)} ${unit}</text>`;
 }
 
-const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#141414"/><rect x="6" y="29" width="52" height="6" rx="3" fill="#8C8C8C"/><rect x="11" y="22" width="7" height="20" rx="2.5" fill="#F5F5F5"/><rect x="19" y="14" width="8" height="36" rx="3" fill="#FFD21F"/><rect x="37" y="14" width="8" height="36" rx="3" fill="#FFD21F"/><rect x="46" y="22" width="7" height="20" rx="2.5" fill="#F5F5F5"/></svg>';
+const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFD21F"/><rect x="6" y="29" width="52" height="6" rx="3" fill="#6B5300"/><rect x="11" y="22" width="7" height="20" rx="2.5" fill="#141414"/><rect x="19" y="14" width="8" height="36" rx="3" fill="#141414"/><rect x="37" y="14" width="8" height="36" rx="3" fill="#141414"/><rect x="46" y="22" width="7" height="20" rx="2.5" fill="#141414"/></svg>';
 const PARTS=[['pescoco','Pescoço'],['ombros','Ombros'],['peito','Peito'],['cintura','Cintura'],['quadril','Quadril'],['braco','Braço'],['antebraco','Antebraço'],['coxa','Coxa'],['panturrilha','Panturrilha']];
 const SEXL={m:'Masculino',f:'Feminino',n:'Não informar'};
 const BASE={m:{pescoco:38,ombros:112,peito:96,cintura:80,quadril:95,braco:31,antebraco:27.5,coxa:54,panturrilha:37},f:{pescoco:32,ombros:100,peito:88,cintura:70,quadril:98,braco:27,antebraco:24,coxa:56,panturrilha:35}};
@@ -2575,6 +2579,10 @@ document.addEventListener('submit',e=>{
     else{save();closeDlg();rerender();toast('Exercício criado.')}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='chartQ'){e.preventDefault();const b=$('#chartOpts [data-act=chart-ex]');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='roq'){e.preventDefault();const b=$('#rol [data-act=ro-add]');if(b){b.click();e.target.value='';roRefresh()}return}if(e.key==='Enter'&&e.target.id==='rq'){e.preventDefault();const b=$('#rl [data-act=reg-add]');if(b){REG.push({ex:b.dataset.ex});e.target.value='';regRefresh()}return}if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('in'))e.target.blur()});
+/* relógio do cabeçalho: acerta na virada de cada minuto e ao voltar para o app */
+let CLK_T=0;
+function tickClock(){const d=new Date(),el=$('#clk');el.textContent=pad(d.getHours())+':'+pad(d.getMinutes());el.dateTime=el.textContent;clearTimeout(CLK_T);CLK_T=setTimeout(tickClock,60000-d.getSeconds()*1000-d.getMilliseconds()+20)}
+tickClock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClock()});addEventListener('pageshow',tickClock);
 addEventListener('hashchange',route);
 addEventListener('pagehide',()=>save(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(false)});
@@ -2590,10 +2598,11 @@ function initPWA(){
   const hadController=!!navigator.serviceWorker.controller;let pending=false,reloading=false,regRef=null,deferred=false;
   const top=$('#updTop'),showTop=()=>{if(top&&!deferred)top.hidden=false};
   const reloadNow=()=>{if(reloading)return;reloading=true;save(false);location.reload()};
-  const applyUpdate=()=>{pending=true;if(document.hidden)reloadNow();else showTop()};
+  const busy=()=>dlg.open||['prep','work','rest'].includes(H.phase),t0=performance.now();let touched=false;addEventListener('pointerdown',()=>{touched=true},{once:true,capture:true});
+  const applyUpdate=()=>{pending=true;if(!busy()&&(document.hidden||(!touched&&performance.now()-t0<6000)))reloadNow();else showTop()};
   $('#updNow').addEventListener('click',reloadNow);
   $('#updLater').addEventListener('click',()=>{deferred=true;top.hidden=true;toast('A atualização entra quando você sair do app.')});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)reloadNow();else if(!document.hidden)check()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending&&!busy())reloadNow();else if(!document.hidden)check()});
   const check=()=>{if(!navigator.onLine||!regRef)return;regRef.update().catch(()=>{});if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'CHECK'})};
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)applyUpdate()});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='UPDATED')applyUpdate()});
