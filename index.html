@@ -586,6 +586,7 @@ dialog{border-color:transparent;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 @media(max-width:359px){td.r,th.r{white-space:normal}}
 .sh-list{gap:8px}.sh-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:12px;background:var(--s2);cursor:pointer}.sh-row input{flex:none;width:22px;height:22px;accent-color:var(--ac)}.sh-row span{display:grid;min-width:0;overflow-wrap:anywhere}
 .sh-list .card{background:var(--s2)}.sh-list h3{overflow-wrap:anywhere}
+.my-it{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.my-it h3{overflow-wrap:anywhere}#mine{display:grid;gap:10px}
 </style>
 </head>
 <body>
@@ -2088,12 +2089,100 @@ function dietGoal(){
   if(c.target)return {k:c.target,p:c.prot,l:`para ${c.mode} ${c.mode==='manter'?'o peso':'peso'}`,c};
   return {k:c.tdee,p:1.6*c.kg,l:'para manter o peso, até você definir uma meta',c};
 }
+/* ---------- Meus alimentos e suplementos ----------
+   Valores por porção, digitados ou lidos da foto do rótulo. A leitura roda no aparelho (Tesseract.js); a foto não é enviada. */
+const OCR_V='https://cdn.jsdelivr.net/npm/';
+let OCR_W=null,OCR_JOB=0,MY_ID=null;
+const mineList=()=>{const D=dietState();if(!Array.isArray(D.mine))D.mine=[];return D.mine};
+function parseLabel(txt){
+  const L=String(txt||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/(\d)\s*[,.]\s*(\d)/g,'$1.$2').split('\n').map(x=>x.trim()).filter(Boolean),all=L.join('\n');
+  const out={};let m=all.match(/porc(?:ao|oes)(?!\s*por\s*emb)[^0-9\n]{0,15}?(\d+(?:\.\d+)?)\s*(g|ml)\b/);
+  if(m){out.g=+m[1];out.unit=m[2]}
+  const two=L.some(l=>!/porc/.test(l)&&/(^|\s)100\s*(g|ml)\b/.test(l));
+  const pick=a=>{if(!a.length)return undefined;if(!two||a.length<2||out.g===100)return a[0];
+    if(out.g){const near=(x,y)=>Math.abs(x-y)<=Math.max(2,y*.2);if(near(a[1],a[0]*out.g/100))return a[1];if(near(a[0],a[1]*out.g/100))return a[0]}return a[1]};
+  const row=re=>{const l=L.find(x=>re.test(x));if(!l)return undefined;const rest=l.slice(l.search(re)).replace(re,' ').replace(/\([^)]*\)?/g,' ').replace(/^[^0-9]*\)/,' ').replace(/\d+(\.\d+)?\s*(kj|%)/g,' ');
+    return pick((rest.match(/\d+(\.\d+)?/g)||[]).map(Number))};
+  out.k=row(/valor\s*energ\w*|energetico|calorias/);
+  out.p=row(/prote\w*/);out.c=row(/carbo\w*/);out.f=row(/gorduras?\s*totais/);
+  if(out.k>2000)delete out.k;
+  for(const x of ['p','c','f'])if(out[x]>Math.min(300,out.g||300))delete out[x];
+  return out;
+}
+const macroOff=(k,p,c,f)=>k>40&&Math.abs(4*p+4*c+9*f-k)/k>.3;
+function ocrLib(){return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=OCR_V+'tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('sem leitor'))};document.head.appendChild(s)})}
+function ocrWorker(){
+  if(!OCR_W)OCR_W=ocrLib().then(()=>Tesseract.createWorker('por',1,{workerPath:OCR_V+'tesseract.js@5.1.1/dist/worker.min.js',corePath:OCR_V+'tesseract.js-core@5.1.1',langPath:OCR_V+'@tesseract.js-data/por@1.0.0/4.0.0_best_int'}))
+    .then(async w=>{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return w}).catch(e=>{OCR_W=null;throw e});
+  return OCR_W;
+}
+/* cinza, fundo claro e largura boa para o leitor */
+async function ocrImage(file){
+  const img=await createImageBitmap(file),sc=Math.min(1800/img.width,2400/img.height,3),cv=document.createElement('canvas');
+  cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+  const d=g.getImageData(0,0,cv.width,cv.height),a=d.data;let sum=0;for(let i=0;i<a.length;i+=4){const v=a[i]*.299+a[i+1]*.587+a[i+2]*.114;a[i]=a[i+1]=a[i+2]=v;sum+=v}
+  if(sum/(a.length/4)<110)for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=255-a[i];
+  g.putImageData(d,0,0);return cv;
+}
+const withTime=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('demorou')),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
+async function readPhoto(file){
+  const job=++OCR_JOB,form=$('#mineForm'),say=m=>{if(job===OCR_JOB&&form.isConnected)$('#myOcr').textContent=m},live=()=>job===OCR_JOB&&form.isConnected;
+  say('Lendo o rótulo… na primeira vez o leitor é baixado e pode demorar um pouco.');
+  try{const cv=await ocrImage(file),w=await withTime(ocrWorker(),90000),r=await withTime(w.recognize(cv),90000);if(!live())return;
+    const v=parseLabel(r.data.text),ids={g:'#myG',k:'#myK',p:'#myP',c:'#myC',f:'#myF'};let n=0;
+    for(const [key,id] of Object.entries(ids)){$(id).value=v[key]!=null?fIn(v[key]):'';if(v[key]!=null&&key!=='g')n++}
+    if(v.unit)$('#myU').value=v.unit;
+    if(!n){say('Não consegui ler os valores. Tire outra foto, de frente e com boa luz, ou digite.');return}
+    const warn=v.k!=null&&v.p!=null&&v.c!=null&&v.f!=null&&macroOff(v.k,v.p,v.c,v.f);
+    say(`${n<4?'Li só parte da tabela. Complete o que ficou em branco':'Preenchi os campos. Confira com o rótulo antes de salvar'}${warn?'. Os números não batem entre si, olhe com atenção':''}.`);
+  }catch(e){say(navigator.onLine===false?'Sem internet para baixar o leitor. Digite os valores.':'Não consegui ler essa foto. Digite os valores ou tente outra.')}
+}
+function mineModal(id){
+  const x=mineList().find(y=>y.id===id)||{sup:false,n:'',g:'',unit:'g',k:'',p:'',c:'',f:'',qty:1,time:'16:00',daily:true};MY_ID=id&&x.id?x.id:null;OCR_JOB++;
+  const inp=(i,l,v)=>`<div class="fld"><label for="${i}">${l}</label><input id="${i}" type="text" inputmode="decimal" autocomplete="off" value="${v===''||v==null?'':fIn(v)}"></div>`;
+  openDlg(MY_ID?'Editar item':'Adicionar alimento ou suplemento',`<form id="mineForm" class="db" style="padding:0" novalidate>
+   <div class="fld"><label for="myPhoto">Foto da tabela nutricional (opcional)</label><input id="myPhoto" type="file" accept="image/*"></div>
+   <p class="small" id="myOcr" role="status">Fotografe só a tabela, de frente. A foto não sai do seu celular.</p>
+   <div class="frow"><div class="fld"><label for="myN">Nome</label><input id="myN" maxlength="50" autocomplete="off" value="${esc(x.n)}" placeholder="Whey, granola…"></div>
+   <div class="fld"><label for="myT">Tipo</label><select id="myT"><option value="">Alimento</option><option value="1"${x.sup?' selected':''}>Suplemento</option></select></div></div>
+   <div class="frow">${inp('myG','Tamanho da porção',x.g)}<div class="fld"><label for="myU">Unidade</label><select id="myU"><option>g</option><option${x.unit==='ml'?' selected':''}>ml</option></select></div></div>
+   <div class="frow">${inp('myK','Calorias (kcal)',x.k)}${inp('myP','Proteína (g)',x.p)}</div>
+   <div class="frow">${inp('myC','Carboidrato (g)',x.c)}${inp('myF','Gordura (g)',x.f)}</div>
+   <div class="frow">${inp('myQ','Porções por dia',x.qty)}<div class="fld"><label for="myH">Horário</label><input id="myH" type="time" value="${esc(x.time)}"></div></div>
+   <label class="sh-row"><input type="checkbox" id="myD"${x.daily?' checked':''}><span>Entra no cardápio todo dia</span></label>
+   <p class="small">Valores de uma porção, como no rótulo. Se não tiver calorias, como na creatina pura, digite 0.</p>
+   <p class="small" id="myErr" role="alert"></p>
+   <div class="btns two"><button type="button" class="btn" data-act="dlg-close">Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+   ${MY_ID?`<button type="button" class="btn danger" data-act="mine-del">${icon('trash')}Excluir item</button>`:''}</form>`);
+}
+function mineSave(){
+  const bad=(m,id)=>{$('#myErr').textContent=m;$(id).focus()};
+  const n=$('#myN').value.trim().replace(/\s+/g,' ').slice(0,50);if(!n)return bad('Dê um nome.','#myN');
+  const val=(id,max)=>{const t=$(id).value.trim().replace(',','.');if(t==='')return 0;const v=Number(t);return Number.isFinite(v)&&v>=0&&v<=max?r1(v):null};
+  if($('#myK').value.trim()==='')return bad('Informe as calorias da porção (pode ser 0).','#myK');
+  const v={};for(const [key,id,max,l] of [['g','#myG',2000,'A porção'],['k','#myK',2000,'As calorias'],['p','#myP',300,'A proteína'],['c','#myC',300,'O carboidrato'],['f','#myF',300,'A gordura'],['qty','#myQ',20,'As porções por dia']]){v[key]=val(id,max);if(v[key]===null)return bad(`${l}: número entre 0 e ${max}.`,id)}
+  if(!v.qty)return bad('Coloque pelo menos parte de uma porção por dia.','#myQ');
+  const item={id:MY_ID||'my-'+uid(),n,sup:!!$('#myT').value,unit:$('#myU').value,time:$('#myH').value||'16:00',daily:$('#myD').checked,...v};
+  const L=mineList(),i=L.findIndex(y=>y.id===item.id);if(i<0)L.push(item);else L[i]=item;
+  const D=dietState(),x=dietDone();delete x[item.id];D.done={date:today(),s:x};save();closeDlg();rerender();toast(i<0?'Item salvo.':'Item atualizado.');
+}
+function mineCard(x,done){
+  return `<div class="my-it${done?' ok':''}"><div class="meal-h"><div><p class="lbl tn">${esc(x.time)} · ${x.sup?'Suplemento':'Alimento'}${x.daily?'':' · fora do cardápio'}</p><h3>${esc(x.n)}</h3></div><strong class="tn">${kc(x.k*x.qty)} kcal</strong></div>
+   <p class="small tn">${fmtN(x.qty)} ${x.qty>1?'porções':'porção'}${x.g?` de ${fmtN(x.g)} ${x.unit==='ml'?'ml':'g'}`:''} · ${fmtN(r1(x.p*x.qty))} g de proteína</p>
+   <div class="btns two">${x.daily?`<button class="btn${done?'':' pri'}" data-act="mine-done" data-v="${x.id}" aria-pressed="${!!done}">${done?icon('rotate')+'Desmarcar':icon('check')+'Já consumi'}</button>`:''}<button class="btn" data-act="mine-edit" data-v="${x.id}">${icon('edit')}Editar</button></div></div>`;
+}
+function mineSection(done){
+  const L=[...mineList()].sort((a,b)=>a.time<b.time?-1:1);
+  return `<section class="card" id="mine"><h2>Meus alimentos e suplementos</h2>${L.length?L.map(x=>mineCard(x,done[x.id])).join(''):'<p class="small">Cadastre o que você já come ou toma. Entra na conta do dia e as refeições se ajustam.</p>'}
+   <button class="btn big" data-act="mine-new">${icon('plus')}Adicionar</button></section>`;
+}
 function dietPlan(){
   const G=dietGoal();if(!G)return null;
   const D=dietState(),on=SLOTS.filter(x=>!D.off.includes(x[0])),tot=on.reduce((a,x)=>a+x[3],0);
-  const meals=on.map(([id,n,,w])=>{const L=mealOpts(id),o=L.find(x=>x[0]===D.pick[id])||L[0];return {id,n,o:o[0],title:o[1],time:timeOf(id),K:G.k*w/tot,P:G.p*w/tot,...fitMeal(o,G.k*w/tot,G.p*w/tot)}}).sort((a,b)=>a.time<b.time?-1:1);
-  const t=meals.reduce((a,m)=>({k:a.k+m.k,p:a.p+m.p}),{k:0,p:0});
-  return {G,meals,k:t.k,p:t.p};
+  const extra=mineList().filter(x=>x.daily).reduce((a,x)=>({k:a.k+x.k*x.qty,p:a.p+x.p*x.qty}),{k:0,p:0}),GK=Math.max(G.k-extra.k,G.k*.5),GP=Math.max(G.p-extra.p,G.p*.4);
+  const meals=on.map(([id,n,,w])=>{const L=mealOpts(id),o=L.find(x=>x[0]===D.pick[id])||L[0];return {id,n,o:o[0],title:o[1],time:timeOf(id),K:GK*w/tot,P:GP*w/tot,...fitMeal(o,GK*w/tot,GP*w/tot)}}).sort((a,b)=>a.time<b.time?-1:1);
+  const t=meals.reduce((a,m)=>({k:a.k+m.k,p:a.p+m.p}),{k:extra.k,p:extra.p});
+  return {G,meals,extra,k:t.k,p:t.p};
 }
 const itemsHTML=m=>`<ul>${m.items.map(x=>`<li><span>${qtyTxt(x.f,x.q)}</span><span class="tn">${fmtN(Math.round(x.k))} kcal</span></li>`).join('')}</ul>`;
 const doneBtn=(m,d)=>`<button class="btn${d?'':' ton'}" data-act="meal-done" data-v="${m.id}" aria-pressed="${!!d}">${d?icon('rotate')+'Desmarcar':icon('check')+'Já comi'}</button>`;
@@ -2108,6 +2197,8 @@ function renderDieta(){
    ${itemsHTML(m)}<p class="small tn">${Math.round(m.p)} g de proteína</p>
    <div class="btns">${doneBtn(m,x[m.id])}<button class="btn" data-act="meal-swap" data-v="${m.id}"${mealOpts(m.id).length<2?' disabled':''}>Trocar</button></div></section>`).join('')}
   ${P.p<P.G.p*.8?`<p class="gain-ok">Este cardápio tem ${Math.round(P.p)} g de proteína, abaixo da meta de ${Math.round(P.G.p)} g. Troque algum prato por outro com mais proteína${D.no.length?' ou fale com um nutricionista sobre os alimentos que você cortou':''}.</p>`:''}
+  ${P.extra.k>P.G.k*.5?'<p class="gain-ok">Seus itens somam mais da metade das calorias do dia. As refeições não foram reduzidas além disso. Confira as porções.</p>':''}
+  ${mineSection(x)}
   <section class="card"><h2>O que você não come?</h2><div class="chips cwrap" role="group" aria-label="Alimentos a evitar">${NOFOOD.map(([k,l])=>`<button class="chip" data-act="no-food" data-v="${k}" aria-pressed="${D.no.includes(k)}">${l}</button>`).join('')}</div>
    <p class="small">O app tira os pratos com esses alimentos. Em caso de alergia, confira também o rótulo: o filtro só olha o ingrediente principal.</p></section>
   <button class="btn" data-act="meal-times">${icon('edit')}Mudar horários e refeições</button>
@@ -2364,6 +2455,10 @@ const ACT={
   'gain-unit':el=>{const g=gainState(),u=el.dataset.v;if(g.unit===u)return;const d=termDays(g);g.unit=u;if(d)g.term=u==='dias'?d:Math.max(.1,r1(d/DMES));save();renderCalorias()},
   'meal-done':el=>{const D=dietState(),id=el.dataset.v,x=dietDone();if(x[id])delete x[id];else{const m=dietPlan().meals.find(y=>y.id===id);if(m)x[id]={k:Math.round(m.k),p:Math.round(m.p)}}D.done={date:today(),s:x};save();rerender()},
   'meal-swap':el=>swapModal(el.dataset.v),
+  'mine-new':()=>mineModal(),
+  'mine-edit':el=>mineModal(el.dataset.v),
+  'mine-del':()=>{const id=MY_ID,it=mineList().find(y=>y.id===id);if(!it)return;ask('Excluir item?',`"${it.n}" sai do cardápio.`,'Excluir',()=>{const D=dietState(),x=dietDone();D.mine=D.mine.filter(y=>y.id!==id);delete x[id];D.done={date:today(),s:x};save();rerender();toast('Item excluído.')},{danger:1})},
+  'mine-done':el=>{const D=dietState(),id=el.dataset.v,x=dietDone(),it=mineList().find(y=>y.id===id);if(!it)return;if(x[id])delete x[id];else x[id]={k:Math.round(it.k*it.qty),p:Math.round(it.p*it.qty)};D.done={date:today(),s:x};save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
   'meal-pick':el=>{const D=dietState();D.pick[el.dataset.m]=el.dataset.v;const x=dietDone();delete x[el.dataset.m];D.done={date:today(),s:x};save();closeDlg();rerender();toast('Refeição trocada.')},
   'meal-times':()=>timesModal(),
   'no-food':el=>{const D=dietState(),v=el.dataset.v;D.no=D.no.includes(v)?D.no.filter(x=>x!==v):[...D.no,v];save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
@@ -2434,6 +2529,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='fG'||t.id==='fE'){F[t.id==='fG'?'g':'eq']=t.value;refreshFilters();return}
   if(t.id==='shIn'){const f=t.files&&t.files[0];if(!f)return;const fail=m=>{const e=$('#shErr');if(e)e.textContent=m};if(f.size>SH_MAX){fail('Esse arquivo é grande demais para ser uma lista de treinos.');return}f.text().then(shPreview).catch(()=>fail('Não consegui ler esse arquivo.'));return}
+  if(t.id==='myPhoto'){const f=t.files&&t.files[0];if(f)readPhoto(f);return}
   if(t.id==='bkFile'){const f=t.files&&t.files[0];if(f)f.text().then(x=>{const o=$('#bkIn');if(o)o.value=x;$('#bkErr').textContent='Arquivo carregado. Toque em Restaurar para aplicar.'}).catch(()=>{$('#bkErr').textContent='Não consegui ler esse arquivo.'});return}
   if(t.id==='gAct'){gainState().act=t.value;save();$('#gOut').innerHTML=gainOut();return}
   if(t.id==='pName'){S.body.name=t.value.trim().replace(/\s+/g,' ');save();refreshPerfil();return}
@@ -2458,6 +2554,7 @@ document.addEventListener('submit',e=>{
     S.body.height=r1(h);S.body.age=a;S.body.sex=$('#suS').value;
     if(r1(k)!==kgAt()){const e=S.body.log.find(x=>x.date===today());if(e)e.kg=r1(k);else S.body.log.push({id:uid(),date:today(),kg:r1(k),m:{}})}
     save();renderAvBtn();rerender();window.scrollTo(0,0);toast('Dados salvos.');return}
+  if(f.id==='mineForm'){mineSave();return}
   if(f.id==='timesForm'){const D=dietState(),off=[],times={};SLOTS.forEach(([id])=>{if(!$('#on-'+id).checked)off.push(id);times[id]=$('#tm-'+id).value||timeOf(id)});
     if(SLOTS.length-off.length<3){$('#tmErr').textContent='Deixe pelo menos 3 refeições ligadas.';return}
     D.off=off;D.times=times;save();closeDlg();rerender();toast('Refeições atualizadas.');return}

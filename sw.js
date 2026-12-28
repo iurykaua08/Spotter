@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spotter-v14';
+const CACHE_NAME = 'spotter-v15';
 const CACHE_PREFIX = 'spotter-';
 
 const PRECACHE = [
