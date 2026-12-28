@@ -640,6 +640,9 @@ dialog.auth .au-f input{flex:1;min-width:0;background:none;border:0;border-radiu
 .au-link{min-height:48px;background:none;border:0;color:#F5F5F5;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .sb-skip{display:block;margin:12px auto 0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .au-go:disabled{opacity:.6}
+.ph{position:relative;overflow:hidden;cursor:pointer;text-align:center}.ph input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.ph:focus-within{outline:2px solid var(--acl);outline-offset:2px}
+.db>.btn+.btn,#dlgIn .db>.wlist+.btn{margin-top:10px}
+.sug-l.qz-t li{display:block;white-space:normal;text-align:left}.sug-l.qz-t li>span{display:block;white-space:normal;overflow:visible;text-overflow:clip;min-width:0;text-align:left}.sug-l.qz-t li span:last-child{white-space:normal;text-align:left}
 </style>
 </head>
 <body>
@@ -1397,6 +1400,108 @@ function sbWelcome(){
   sbModal(true);
   const fim=()=>{dlg.removeEventListener('close',fim);jset(SB_W,1)};
   dlg.classList.add('welcome');dlg.addEventListener('close',fim);
+}
+/* ---------- Plano sob medida (quiz) ----------
+   Pergunta o objetivo e monta treinos, calorias e cardápio com as contas que o app já usa. Nada muda antes de confirmar. */
+let QZ=null;
+const QZ_GYM={
+  corpoA:['Corpo todo A',[['agachamento',3,10],['supino-reto',3,10],['puxada-frontal',3,10],['desenvolvimento',3,10],['prancha',3,0]]],
+  corpoB:['Corpo todo B',[['leg-press',3,12],['supino-inclinado',3,10],['remada-baixa',3,10],['elevacao-lateral',3,12],['abdominal',3,15]]],
+  corpoC:['Corpo todo C',[['terra-romeno',3,10],['voador',3,12],['puxada-supinada',3,10],['passada',3,10],['prancha-lateral',3,0]]],
+  supA:['Superior A',[['supino-reto',4,10],['remada-curvada',4,10],['desenvolvimento',3,10],['rosca-direta',3,12],['triceps-corda',3,12]]],
+  infA:['Inferior A',[['agachamento',4,8],['mesa-flexora',3,12],['cadeira-extensora',3,12],['panturrilha-pe',3,15],['abdominal',3,15]]],
+  supB:['Superior B',[['supino-inclinado',4,10],['puxada-frontal',4,10],['elevacao-lateral',3,12],['rosca-martelo',3,12],['triceps-testa',3,12]]],
+  infB:['Inferior B',[['leg-press',4,12],['terra-romeno',3,10],['elevacao-pelvica',3,12],['passada',3,10],['prancha',3,0]]],
+  peito:['Peito e tríceps',[['supino-reto',4,10],['supino-inclinado',3,10],['voador',3,12],['triceps-corda',3,12],['triceps-testa',3,12]]],
+  costas:['Costas e bíceps',[['puxada-frontal',4,10],['remada-curvada',4,10],['remada-baixa',3,12],['rosca-direta',3,10],['rosca-martelo',3,12]]],
+  pernas:['Pernas',[['agachamento',4,8],['leg-press',3,12],['terra-romeno',3,10],['mesa-flexora',3,12],['panturrilha-pe',4,15]]],
+  ombros:['Ombros e abdômen',[['desenvolvimento',4,10],['elevacao-lateral',3,12],['crucifixo-inverso',3,12],['abdominal',3,15],['prancha',3,0]]]
+};
+const QZ_CASA={
+  corpoA:['Casa · corpo todo A',[['agachamento-corpo',3,15],['flexao',3,10],['ponte-gluteo',3,15],['superman',3,0],['prancha',3,0]]],
+  corpoB:['Casa · corpo todo B',[['passada',3,12],['flexao-pike',3,8],['mergulho-banco',3,10],['superman',3,0],['abdominal',3,15]]],
+  corpoC:['Casa · corpo todo C',[['subida-banco',3,12],['flexao-inclinada',3,12],['cadeirinha',3,0],['dead-bug',3,10],['prancha-lateral',3,0]]]
+};
+const QZ_EXTRA={caminhada:['Caminhada','Corrida',[['caminhada',1,0]]],hiit:['HIIT em casa','HIIT',[['polichinelo',5,0],['mountain-climber',5,0],['skipping',5,0]]]};
+function qzRoutines(a){
+  const casa=a.local==='casa',T=casa?QZ_CASA:QZ_GYM,n=a.dias,novo=a.nivel==='novo';
+  const cardio=a.foco==='manter'?Math.max(1,Math.floor(n/2)):a.foco==='perder'?(n>=4?2:1):0,forca=n-cardio;
+  let keys;
+  if(casa)keys=['corpoA','corpoB','corpoC','corpoA','corpoB','corpoC'].slice(0,forca);
+  else if(forca<=3)keys=['corpoA','corpoB','corpoC'].slice(0,forca);
+  else if(forca===4)keys=['supA','infA','supB','infB'];
+  else keys=['peito','costas','pernas','ombros','supB','infB'].slice(0,forca);
+  const seen={},L=keys.map(k=>{seen[k]=(seen[k]||0)+1;let items=T[k][1];if(novo)items=items.map(x=>x[0]==='flexao'?['flexao-joelhos',x[1],x[2]]:x[0]==='terra-romeno'&&!casa?['mesa-flexora',3,12]:x);
+    return {name:T[k][0]+(seen[k]>1?' (2)':''),mod:casa?'Casa':'Musculação',items:items.map(x=>[...x])}});
+  for(let i=0;i<cardio;i++){const e=QZ_EXTRA[i===1&&!novo?'hiit':'caminhada'];L.splice(Math.min(L.length,i*2+1),0,{name:(seen[e[0]]=(seen[e[0]]||0)+1)>1?`${e[0]} (${seen[e[0]]})`:e[0],mod:e[1],items:e[2].map(x=>[...x])})}
+  return L.map(r=>({id:'qz-'+uid(),name:r.name,mod:r.mod,items:r.items}));
+}
+/* treinos de exemplo intocados e de um plano anterior saem; os criados ou editados por você ficam */
+const qzKeep=()=>{const seed=routSeed();const gen=(S.body.quiz&&S.body.quiz.gen)||[];return routines().filter(r=>!gen.includes(stable(r))&&!seed.some(s=>stable(s)===stable(r)))};
+function qzApply(a){
+  const B=S.body;B.height=a.altura;B.age=a.idade;B.sex=a.sexo;
+  if(a.peso!==kgAt()){const e=B.log.find(x=>x.date===today());if(e)e.kg=a.peso;else B.log.push({id:uid(),date:today(),kg:a.peso,m:{}})}
+  const g=gainState();g.mode=a.foco;g.act=a.dias<=2?'leve':a.dias<=5?'mod':'alto';
+  if(a.foco!=='manter'){g.goal=a.meta;g.start=a.peso;g.startDate=today();g.term=null;g.unit='dias'}
+  dietState().no=[...a.no];
+}
+/* calcula numa cópia e devolve tudo como estava */
+function qzTry(a){
+  const antes=JSON.stringify(S.body);let r;
+  try{qzApply(a);const c=gainCalc();r=c.err?{err:c.err}:{G:dietGoal(),P:dietPlan()}}finally{S.body=JSON.parse(antes)}
+  return r;
+}
+const quizCard=()=>`<section class="card stack"><h2>Plano sob medida</h2><p class="small">Responda algumas perguntas e o app monta seu treino, suas calorias e seu cardápio.</p><button class="btn pri big" type="button" data-act="qz-open">${S.body.quiz?'Refazer o quiz':'Montar meu plano'}</button></section>`;
+function qzOpen(){const B=S.body,D=dietState();QZ={step:'foco',peso:kgAt(),altura:B.height,idade:B.age,sexo:B.sex,no:[...D.no],dias:3,local:'academia',nivel:'novo'};qzShow()}
+const qzOpt=(k,v,t,sub)=>`<button class="wrow" type="button" data-act="qz-pick" data-k="${k}" data-v="${v}"><span class="grow"><strong>${t}</strong>${sub?`<span class="meta">${sub}</span>`:''}</span>${icon('chevR')}</button>`;
+const QZ_BACK={fisico:'foco',dados:'foco',dias:'dados',local:'dias',nivel:'local',comida:'nivel',fim:'comida'};
+function qzShow(){
+  const a=QZ,s=a.step;let t,b;
+  if(s==='foco'){t='Qual é o seu foco?';b=`<div class="wlist">${qzOpt('foco','manter','Quero melhorar minha saúde','Mais disposição, mantendo o peso')}${qzOpt('foco','fisico','Quero melhorar meu físico','Ganhar massa ou perder peso')}</div>`}
+  else if(s==='fisico'){t='O que você quer mudar?';b=`<div class="wlist">${qzOpt('foco','ganhar','Ganhar massa')}${qzOpt('foco','perder','Perder peso')}</div>`}
+  else if(s==='dados'){t='Seus dados';const inp=(id,l,v,m)=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" inputmode="${m}" autocomplete="off" value="${v?fIn(v):''}"></div>`;
+    b=`<form id="qzForm" class="db" style="padding:0" novalidate><div class="frow">${inp('qzK','Peso (kg)',a.peso,'decimal')}${inp('qzH','Altura (cm)',a.altura,'decimal')}</div><div class="frow">${inp('qzA','Idade',a.idade,'numeric')}<div class="fld"><label for="qzS">Sexo</label><select id="qzS">${Object.entries(SEXL).map(([v,l])=>`<option value="${v}"${a.sexo===v?' selected':''}>${l}</option>`).join('')}</select></div></div>${a.foco!=='manter'?inp('qzM','Peso que você quer chegar (kg)',a.meta,'decimal'):''}<p class="small sb-err" id="qzErr" role="alert"></p><button class="btn pri big" type="submit">Continuar</button></form>`}
+  else if(s==='dias'){t='Quantos dias por semana você treina?';b=`<div class="wlist">${[2,3,4,5,6].map(n=>qzOpt('dias',n,n+' dias')).join('')}</div>`}
+  else if(s==='local'){t='Onde você vai treinar?';b=`<div class="wlist">${qzOpt('local','academia','Na academia','Com aparelhos e pesos')}${qzOpt('local','casa','Em casa','Sem aparelhos, só uma cadeira')}</div>`}
+  else if(s==='nivel'){t='Você já treina?';b=`<div class="wlist">${qzOpt('nivel','novo','Estou começando','Menos séries e exercícios mais simples')}${qzOpt('nivel','exp','Já treino há alguns meses')}</div>`}
+  else if(s==='comida'){t='Tem algo que você não come?';b=`<div class="chips cwrap">${NOFOOD.map(([k,l])=>`<button type="button" class="chip" data-act="qz-food" data-v="${k}" aria-pressed="${a.no.includes(k)}">${l}</button>`).join('')}</div><p class="small">Pode deixar tudo desmarcado.</p><button class="btn pri big" type="button" data-act="qz-pick" data-k="fim" data-v="1">Ver meu plano</button>`}
+  else{const r=qzTry(a);
+    if(r.err){t='Não dá para montar assim';b=`<p>${esc(r.err)}</p><button class="btn pri big" type="button" data-act="qz-edit">Corrigir meus dados</button>`}
+    else{const L=qzRoutines(a),fica=qzKeep().length;t='Seu plano';
+      b=`<div class="gain-big"><span class="lbl">Por dia</span><b class="tn">${kc(r.G.k)} kcal</b><span class="tn">${Math.round(r.G.p)} g de proteína</span></div>
+      <h3>Treinos da semana</h3><ol class="sug-l qz-t">${L.map(x=>`<li><span><strong>${esc(x.name)}</strong><br><span class="small">${x.items.map(i=>esc(exById(i[0]).n)).join(', ')}</span></span></li>`).join('')}</ol>
+      <h3>Cardápio de um dia</h3><ol class="sug-l">${r.P.meals.map(m=>`<li><span>${esc(m.n)}: ${esc(m.title)}</span><span class="tn">${kc(m.k)} kcal</span></li>`).join('')}</ol>
+      <p class="small">É um ponto de partida, não substitui nutricionista nem profissional de educação física. Com doença, dor, lesão ou gravidez, procure um médico antes.</p>
+      <p class="small">${fica?`Os ${fica} treinos que você criou ou mudou continuam salvos.`:'Os treinos de exemplo serão trocados pelos do plano.'} Seu histórico não muda.</p>
+      <button class="btn pri big" type="button" data-act="qz-use">Usar este plano</button>`}}
+  openDlg(t,`${b}${QZ_BACK[s]?'<button class="btn" type="button" data-act="qz-back">Voltar</button>':''}`);
+}
+function qzPick(el){
+  const {k,v}=el.dataset;
+  if(k==='foco'){if(v==='fisico')QZ.step='fisico';else{QZ.foco=v;QZ.step='dados'}}
+  else if(k==='dias'){QZ.dias=+v;QZ.step='local'}
+  else if(k==='local'){QZ.local=v;QZ.step='nivel'}
+  else if(k==='nivel'){QZ.nivel=v;QZ.step='comida'}
+  else QZ.step='fim';
+  qzShow();
+}
+function qzData(){
+  const k=r1(num($('#qzK').value)),h=r1(num($('#qzH').value)),i=Math.round(num($('#qzA').value)),m=$('#qzM')?r1(num($('#qzM').value)):null,bad=(t,id)=>{$('#qzErr').textContent=t;$(id).focus()};
+  if(!(k>=25&&k<=350))return bad('Peso em quilos, entre 25 e 350.','#qzK');
+  if(!(h>=120&&h<=230))return bad('Altura em cm, entre 120 e 230.','#qzH');
+  if(!(i>=10&&i<=100))return bad('Idade entre 10 e 100 anos.','#qzA');
+  if(m!==null&&!(m>=25&&m<=350))return bad('Informe o peso que você quer alcançar.','#qzM');
+  Object.assign(QZ,{peso:k,altura:h,idade:i,sexo:$('#qzS').value,meta:m});
+  /* avisa já aqui quando a meta não é indicada */
+  const r=qzTry(QZ);if(r.err){$('#qzErr').textContent=r.err;return}
+  QZ.step='dias';qzShow();
+}
+function qzUse(){
+  const a=QZ,L=qzRoutines(a),keep=qzKeep();
+  qzApply(a);S.routines=[...L,...keep];S.settings.weeklyGoal=a.dias;
+  S.settings.intensity=a.nivel==='novo'?'leve':'moderado';S.settings.hiit={...INT[S.settings.intensity].hiit};
+  S.body.quiz={at:today(),foco:a.foco,gen:L.map(r=>stable(r))};
+  save();closeDlg();refreshAll();window.scrollTo(0,0);toast('Plano pronto. Os treinos estão na aba Treino.');
 }
 const KEY='spotter.v1';
 let S;
@@ -2284,7 +2389,7 @@ function setupCard(){
 }
 function renderCalorias(){
   setHeader('Calorias');const B=S.body;
-  if(gainCalc().need){$('#view').innerHTML=`<div class="stack cal">${setupCard()}</div>`;return}
+  if(gainCalc().need){$('#view').innerHTML=`<div class="stack cal">${quizCard()}${setupCard()}</div>`;return}
   $('#view').innerHTML=`<div class="stack cal"><p class="meta">Quanto comer por dia para chegar ao peso que você quer, calculado com o seu perfil.</p>
   ${gainCard()}
   <section class="card"><div class="row-b"><div><h2>Dados usados no cálculo</h2><p class="meta tn">${B.age} anos · ${fmtN(B.height)} cm · ${SEXL[B.sex]||'Sexo não informado'}${B.sex==='n'?' (média entre masculino e feminino)':''}</p></div><a class="btn sm" href="#perfil">${icon('edit')}Editar no Perfil</a></div>
@@ -2474,7 +2579,7 @@ function mineModal(id){
   const x=mineList().find(y=>y.id===id)||{sup:false,n:'',g:'',unit:'g',k:'',p:'',c:'',f:'',qty:1,time:'16:00',daily:true};MY_ID=id&&x.id?x.id:null;OCR_JOB++;
   const inp=(i,l,v)=>`<div class="fld"><label for="${i}">${l}</label><input id="${i}" type="text" inputmode="decimal" autocomplete="off" value="${v===''||v==null?'':fIn(v)}"></div>`;
   openDlg(MY_ID?'Editar item':'Adicionar alimento ou suplemento',`<form id="mineForm" class="db" style="padding:0" novalidate>
-   <div class="fld"><label for="myPhoto">Foto da tabela nutricional (opcional)</label><input id="myPhoto" type="file" accept="image/*"></div>
+   <div class="fld"><span>Foto da tabela nutricional (opcional)</span><div class="btns two"><label class="btn pri ph">Tirar foto<input id="myCam" type="file" accept="image/*" capture="environment"></label><label class="btn ph">Escolher da galeria<input id="myPhoto" type="file" accept="image/*"></label></div></div>
    <p class="small" id="myOcr" role="status">Fotografe só a tabela, de frente. A foto não sai do seu celular.</p>
    <div class="frow"><div class="fld"><label for="myN">Nome</label><input id="myN" maxlength="50" autocomplete="off" value="${esc(x.n)}" placeholder="Whey, granola…"></div>
    <div class="fld"><label for="myT">Tipo</label><select id="myT"><option value="">Alimento</option><option value="1"${x.sup?' selected':''}>Suplemento</option></select></div></div>
@@ -2521,9 +2626,10 @@ const itemsHTML=m=>`<ul>${m.items.map(x=>`<li><span>${qtyTxt(x.f,x.q)}</span><sp
 const doneBtn=(m,d)=>`<button class="btn${d?'':' ton'}" data-act="meal-done" data-v="${m.id}" aria-pressed="${!!d}">${d?icon('rotate')+'Desmarcar':icon('check')+'Já comi'}</button>`;
 function renderDieta(){
   setHeader('O que comer',{back:'#calorias'});const P=dietPlan(),D=dietState();
-  if(!P){$('#view').innerHTML=`<div class="stack cal">${setupCard()}</div>`;return}
+  if(!P){$('#view').innerHTML=`<div class="stack cal">${quizCard()}${setupCard()}</div>`;return}
   const x=dietDone(),ek=Object.values(x).reduce((a,v)=>a+v.k,0),ep=Object.values(x).reduce((a,v)=>a+v.p,0);
   $('#view').innerHTML=`<div class="stack cal">
+  ${quizCard()}
   <div class="gain-big dsum"><span class="lbl">Seu cardápio de hoje</span><b class="tn">${kc(P.k)} kcal</b><span class="tn">${Math.round(P.p)} g de proteína · meta de ${kc(P.G.k)} kcal ${P.G.l}</span>
    <div class="bar" role="img" aria-label="${Math.round(clamp(ek/P.k*100,0,100))}% das calorias do dia"><i style="width:${clamp(ek/P.k*100,0,100)}%"></i></div><span class="tn">Já comeu ${fmtN(ek)} kcal e ${fmtN(ep)} g de proteína</span></div>
   ${P.meals.map(m=>`<section class="card meal${x[m.id]?' ok':''}" id="meal-${m.id}"><div class="meal-h"><div><p class="lbl tn">${m.time} · ${m.n}</p><h2>${m.title}</h2></div><strong class="tn">${kc(m.k)} kcal</strong></div>
@@ -2798,6 +2904,12 @@ const ACT={
   'no-food':el=>{const D=dietState(),v=el.dataset.v;D.no=D.no.includes(v)?D.no.filter(x=>x!==v):[...D.no,v];save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
   'gain-rec':()=>{gainState().term=null;save();const w=$('#gTerm');if(w)w.value='';$('#gOut').innerHTML=gainOut()},
   'chart-ex':el=>{HS.ex=el.dataset.ex;const y=window.scrollY;$('#hb').innerHTML=histHTML();afterHist();window.scrollTo(0,y)},
+  'qz-open':()=>qzOpen(),
+  'qz-pick':el=>qzPick(el),
+  'qz-back':()=>{QZ.step=QZ.step==='dados'&&QZ.foco!=='manter'?'fisico':QZ_BACK[QZ.step];qzShow()},
+  'qz-edit':()=>{QZ.step='dados';qzShow()},
+  'qz-food':el=>{const v=el.dataset.v,i=QZ.no.indexOf(v);if(i<0)QZ.no.push(v);else QZ.no.splice(i,1);el.setAttribute('aria-pressed',i<0)},
+  'qz-use':()=>qzUse(),
   'sb-open':()=>sbModal(false),
   'sb-google':()=>sbGoogle(),
   'ch-new':()=>chForm(false),
@@ -2880,7 +2992,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='fG'||t.id==='fE'){F[t.id==='fG'?'g':'eq']=t.value;refreshFilters();return}
   if(t.id==='shIn'){const f=t.files&&t.files[0];if(!f)return;const fail=m=>{const e=$('#shErr');if(e)e.textContent=m};if(f.size>SH_MAX){fail('Esse arquivo é grande demais para ser uma lista de treinos.');return}f.text().then(shPreview).catch(()=>fail('Não consegui ler esse arquivo.'));return}
-  if(t.id==='myPhoto'){const f=t.files&&t.files[0];if(f)readPhoto(f);return}
+  if(t.id==='myPhoto'||t.id==='myCam'){const f=t.files&&t.files[0];if(f)readPhoto(f);t.value='';return}
   if(t.id==='bkFile'){const f=t.files&&t.files[0];if(f)f.text().then(x=>{const o=$('#bkIn');if(o)o.value=x;$('#bkErr').textContent='Arquivo carregado. Toque em Restaurar para aplicar.'}).catch(()=>{$('#bkErr').textContent='Não consegui ler esse arquivo.'});return}
   if(t.id==='gAct'){gainState().act=t.value;save();$('#gOut').innerHTML=gainOut();return}
   if(t.id==='pName'){S.body.name=t.value.trim().replace(/\s+/g,' ');save();refreshPerfil();return}
@@ -2905,6 +3017,7 @@ document.addEventListener('submit',e=>{
     S.body.height=r1(h);S.body.age=a;S.body.sex=$('#suS').value;
     if(r1(k)!==kgAt()){const e=S.body.log.find(x=>x.date===today());if(e)e.kg=r1(k);else S.body.log.push({id:uid(),date:today(),kg:r1(k),m:{}})}
     save();renderAvBtn();rerender();window.scrollTo(0,0);toast('Dados salvos.');return}
+  if(f.id==='qzForm'){qzData();return}
   if(f.id==='chSend'){chSend();return}
   if(f.id==='chForm'){chSubmit(f);return}
   if(f.id==='sbForm'){sbLogin(!!(e.submitter&&e.submitter.value==='novo'));return}
