@@ -1,10 +1,11 @@
-const CACHE_NAME = 'spotter-v17';
+const CACHE_NAME = 'spotter-v23';
 const CACHE_PREFIX = 'spotter-';
 
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
+  './fundo-login.jpg',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',

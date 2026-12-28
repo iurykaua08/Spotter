@@ -591,6 +591,55 @@ dialog{border-color:transparent;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 @media(max-width:379px){.clk{padding-left:4px}}
 @media(max-width:339px){#hAct:not(:empty)~#avBtn{display:none}}
 .splash{background:#FFD21F;color:#141414}.splash .bb .r,.splash .bb .y{background:#141414}.splash .bb .b{background:#333333}.splash .bb u{background:#6B5300}.splash .sp-by span{color:#4A3A00}.splash .sp-by b{color:#141414}
+.sb-err{color:var(--p1t)}.sb-code{font-size:36px;font-weight:800;letter-spacing:.12em;text-align:center;margin:8px 0;overflow-wrap:anywhere}#sbC{text-transform:uppercase}
+.nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ch-room{display:flex;flex-direction:column;gap:10px;max-width:620px;margin:0 auto;min-height:calc(100dvh - var(--nav) - 110px)}
+#chErr:empty{display:none}
+#chLog{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.ch-m{align-self:flex-start;max-width:85%;background:var(--s2);border-radius:16px;padding:8px 12px}
+.ch-m.me{align-self:flex-end;background:var(--s3)}
+.ch-m strong{display:block;font-size:13px;color:var(--acl)}
+.ch-m p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx)}
+.ch-m.off p{color:var(--mut);font-style:italic}
+.ch-f{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11px;color:var(--mut)}
+.ch-f button{background:none;border:0;color:var(--mut);font:inherit;text-decoration:underline;min-height:28px;padding:0 4px}
+.ch-empty{text-align:center;margin:auto}
+#chSend{position:sticky;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;background:var(--bg);padding:8px 0}
+#chSend input{flex:1;min-width:0}
+a.wrow.ch-g{text-decoration:none;color:inherit}
+.ch-p{list-style:none;margin:0 0 16px;padding:0}.ch-p li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+@media(min-width:900px){.nav{grid-template-columns:none}#chSend{bottom:0}.ch-room{min-height:calc(100dvh - 110px)}}
+.sb-g[hidden]{display:none}.sb-g{width:100%;margin-bottom:10px}
+.sb-skip{width:100%;margin-top:10px;background:none}
+dialog.auth{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;color:#F5F5F5;
+ background:linear-gradient(rgba(8,8,8,.48),rgba(8,8,8,.32) 50%,rgba(8,8,8,.56)),url(./fundo-login.jpg) center bottom/cover no-repeat,#0D0D0D}
+dialog.auth::before,dialog.auth #dlgIn::before,dialog.auth .dh::before{display:none}
+dialog.auth #dlgIn{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:420px;margin:0 auto;padding:16px 22px}
+dialog.auth .dh{position:static;background:none;border:0;padding:0 0 14px;justify-content:center;text-align:center}
+dialog.auth .dh h2{color:#F5F5F5;flex:1}
+dialog.auth .dh .iconbtn{position:absolute;top:12px;right:12px;color:#F5F5F5}
+dialog.welcome .dh .iconbtn{display:none}
+dialog.auth .db{padding:0;background:none}
+.au-card{background:linear-gradient(165deg,rgba(30,30,30,.48),rgba(10,10,10,.46));border:1px solid rgba(255,255,255,.12);border-radius:30px;padding:26px 24px 12px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.au-card form{display:flex;flex-direction:column}
+.au-av{align-self:center;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;overflow:hidden;margin-bottom:10px}
+.au-av svg{width:74px;height:74px;color:#FFD94D}
+.au-f{display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(255,255,255,.55);margin-top:14px}
+.au-f:focus-within{border-color:#FFD21F;box-shadow:0 1px 0 #FFD21F}
+.au-f svg{width:20px;height:20px;flex:none}
+dialog.auth .au-f input{flex:1;min-width:0;background:none;border:0;border-radius:0;box-shadow:none;outline:0;color:#FFF;min-height:48px;padding:0;font-size:16px}
+.au-f input::placeholder{color:#D0D0D0}
+.au-f input:-webkit-autofill{-webkit-text-fill-color:#FFF;transition:background-color 9999s}
+.au-r{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-size:14px;color:#E4E4E4}
+.au-r input{width:18px;height:18px;min-height:0;accent-color:#FFD21F;margin:0}
+.au-err{margin:0 0 8px;font-size:14px;color:#FFB0A8}.au-err:empty{display:none}
+.au-go,.au-alt,.au-link{font:inherit;cursor:pointer}
+.au-go{min-height:52px;border:0;border-radius:14px;margin-top:6px;background:linear-gradient(100deg,#C9A10C,#FFD21F 45%,#FFEC9A);color:#141414;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.au-alt{min-height:48px;margin-top:10px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);color:#F5F5F5;font-weight:600}
+.au-alt[hidden]{display:none}
+.au-link{min-height:48px;background:none;border:0;color:#F5F5F5;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.sb-skip{display:block;margin:12px auto 0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.au-go:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -640,7 +689,7 @@ const fmtMin=m=>fmtClock((+m||0)*60);
 const fmtPace=pc=>`${Math.floor(pc)}:${pad(Math.round(pc%1*60)%60)} /km`;
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.max(0,n):0};
 
-const ICONS={
+const ICONS={chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
 home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
 dumbbell:'<path d="M6 6v12M18 6v12M3 9.5v5M21 9.5v5M6 12h12"/>',
 list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
@@ -1077,10 +1126,282 @@ const TEMPLATES=[
 {id:'h',title:'HIIT matinal',mod:'HIIT',items:[['burpee',6,0],['polichinelo',6,0],['mountain-climber',6,0]]}
 ];
 
+/* ---------- Conta e nuvem (Supabase) ----------
+   Os dados continuam no aparelho; a conta guarda uma cópia. Quando os dois lados mudaram, o app pergunta qual manter.
+   A chave abaixo é a publicável: quem protege os dados são as regras de acesso do banco. */
+const SB_URL='https://ixfjhqqwelidzzpmcwuu.supabase.co',SB_KEY='sb_publishable_mChK6UHZ3Es-zgxVo0m_QA_HwxZdLRY';
+const SB_S='spotter.sb',SB_M='spotter.sb.sync';
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const jset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const sget=()=>{try{return JSON.parse(sessionStorage.getItem(SB_S))}catch(e){return null}};
+const sset=v=>{try{v==null?sessionStorage.removeItem(SB_S):sessionStorage.setItem(SB_S,JSON.stringify(v))}catch(e){}};
+let SB_REM=!sget();
+let SB=jget(SB_S,null)||sget(),SB_ST={t:'',err:false},SB_T=0,SB_RUN=null,SB_AGAIN=false,SB_ASK=false;
+async function sbReq(path,o={}){
+  const stop=new AbortController(),tm=setTimeout(()=>stop.abort(),15000);
+  try{
+    const h={apikey:SB_KEY,'Content-Type':'application/json',...(o.headers||{})};if(o.token)h.Authorization='Bearer '+o.token;
+    const r=await fetch(SB_URL+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,signal:stop.signal});
+    const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
+    if(!r.ok){const e=new Error((d&&(d.error_code||d.code||d.msg||d.message))||'erro');e.status=r.status;e.info=String((d&&(d.error_code||''))+' '+(d&&(d.msg||d.message||d.error_description)||''));throw e}
+    return d;
+  }finally{clearTimeout(tm)}
+}
+function sbKeep(d){if(!d||!d.access_token||!d.user)return false;SB={at:d.access_token,rt:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,uid:d.user.id,email:d.user.email};jset(SB_S,SB_REM?SB:null);sset(SB_REM?null:SB);return true}
+let SB_REF=null;
+async function sbToken(){
+  if(!SB)throw new Error('sem conta');if(Date.now()<SB.exp-60000)return SB.at;
+  if(!SB_REF)SB_REF=sbReq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:SB.rt}}).then(d=>{if(!SB||!sbKeep(d))throw new Error('sessao')}).catch(e=>{if(e.status>=400&&e.status<500){SB=null;jset(SB_S,null);sset(null);sbPaint()}throw e}).finally(()=>{SB_REF=null});
+  await SB_REF;return SB.at;
+}
+const sbApi=async(path,o={})=>sbReq(path,{...o,token:await sbToken()});
+/* resumo do conteúdo, sem depender da ordem das chaves (o banco reordena) */
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join()+'}':JSON.stringify(v)??'null';
+function sbSig(d){const t=stable({...d,updatedAt:0,openId:0,rest:0});let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+'.'+t.length}
+function sbEmpty(){const B=S.body||{},D=B.diet||{};return !S.workouts.length&&!(B.log||[]).length&&!S.customEx.length&&!B.age&&!B.name&&!(D.mine||[]).length&&stable(S.routines)===stable(routSeed())}
+const sbBusy=()=>dlg.open||['prep','work','rest'].includes(H.phase)||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName);
+function sbMeta(){const m=jget(SB_M,null);return m&&SB&&m.uid===SB.uid?m:null}
+function sbMark(updated_at){jset(SB_M,{uid:SB.uid,seen:updated_at,sig:sbSig(S)})}
+function sbSay(t,err){SB_ST={t,err:!!err};const el=$('#sbSt');if(el){el.textContent=t;el.classList.toggle('sb-err',!!err)}}
+const sbNow=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function sbApply(row){
+  const d=row.dados;if(!d||!Array.isArray(d.workouts)||!d.settings)return false;
+  S=d;fixState();save(false);sbMark(row.updated_at);refreshAll();return true;
+}
+async function sbPush(row){
+  const dados=JSON.parse(JSON.stringify(S)),q=row?`/rest/v1/estados?user_id=eq.${SB.uid}&updated_at=eq.${encodeURIComponent(row.updated_at)}`:'/rest/v1/estados';
+  const r=await sbApi(q,{method:row?'PATCH':'POST',body:row?{dados}:{dados,user_id:SB.uid},headers:{Prefer:'return=representation'}});
+  if(!r||!r[0]){SB_AGAIN=true;return}
+  jset(SB_M,{uid:SB.uid,seen:r[0].updated_at,sig:sbSig(dados)});sbSay('Salvo na nuvem às '+sbNow()+'.');
+}
+function sbChoose(row){
+  if(sbBusy()){sbSay('Há uma versão diferente na nuvem. Toque em Sincronizar agora.');return}
+  SB_ASK=true;const n=row&&row.dados&&Array.isArray(row.dados.workouts)?row.dados.workouts.length:0;
+  openDlg(row?'Qual versão manter?':'Enviar para esta conta?',row?`<p>Este aparelho e a sua conta têm dados diferentes. O que você não escolher é substituído.</p>
+   <p class="small">Neste aparelho: ${S.workouts.length} treinos. Na conta: ${n} treinos.</p>
+   <div class="stack"><button class="btn pri big" type="button" data-act="sb-use" data-v="cloud">Usar o da conta</button><button class="btn big" type="button" data-act="sb-use" data-v="local">Usar o deste aparelho</button><button class="btn" type="button" data-act="dlg-close">Decidir depois</button></div>`
+  :`<p>Os dados deste aparelho vieram de outra conta. Enviar para ${esc(SB.email)}?</p><div class="btns two"><button class="btn" type="button" data-act="sb-out">Sair da conta</button><button class="btn pri" type="button" data-act="sb-use" data-v="local">Enviar</button></div>`);
+  SB_ROW=row;
+}
+let SB_ROW=null,SB_OWNER=null;
+async function sbGet(){const r=await sbApi(`/rest/v1/estados?user_id=eq.${SB.uid}&select=dados,updated_at`);return r&&r[0]||null}
+async function sbStep(){
+  const row=await sbGet();if(!SB)return;const last=jget(SB_M,null),other=last&&last.uid!==SB.uid,m=sbMeta();
+  if(!row){if(other&&!sbEmpty()){sbChoose(null);return}await sbPush(null);return}
+  if(sbSig(row.dados)===sbSig(S)){sbMark(row.updated_at);sbSay('Salvo na nuvem às '+sbNow()+'.');return}
+  const changedThere=!m||row.updated_at!==m.seen,changedHere=!m||sbSig(S)!==m.sig;
+  if(!changedThere){await sbPush(row);return}
+  if(sbEmpty()||(m&&!changedHere)){if(sbBusy()){sbSay('Há novidades na nuvem. Entram quando você terminar.');return}if(sbApply(row))sbSay('Dados da conta baixados às '+sbNow()+'.');return}
+  sbChoose(row);
+}
+function sbSync(){
+  if(!SB||window.claude||SB_ASK&&dlg.open)return Promise.resolve();SB_ASK=false;
+  if(!navigator.onLine){sbSay('Sem internet. Envia quando a conexão voltar.');return Promise.resolve()}
+  if(SB_RUN){SB_AGAIN=true;return SB_RUN}
+  sbSay('Sincronizando…');
+  SB_RUN=sbStep().catch(e=>{sbSay(e.status===401||e.status===403?'Entre na conta de novo.':'Não deu para falar com a nuvem agora. Seus dados continuam no aparelho.',true)})
+    .finally(()=>{SB_RUN=null;if(SB_AGAIN){SB_AGAIN=false;sbQueue()}});
+  return SB_RUN;
+}
+function sbQueue(){if(!SB)return;clearTimeout(SB_T);SB_T=setTimeout(sbSync,2000)}
+function sbCardIn(){
+  if(!SB)return `<p class="small">Entre para guardar uma cópia na nuvem e não perder nada ao trocar de celular.</p><button class="btn pri big" type="button" data-act="sb-open">Entrar ou criar conta</button>`;
+  return `<p class="small"><strong>${esc(SB.email)}</strong></p><p class="small${SB_ST.err?' sb-err':''}" id="sbSt" role="status">${esc(SB_ST.t)}</p>
+   <div class="btns two"><button class="btn pri" type="button" data-act="sb-sync">Sincronizar agora</button><button class="btn" type="button" data-act="sb-out">Sair</button></div>
+   <button class="btn danger" type="button" data-act="sb-wipe">Apagar meus dados da nuvem</button>`;
+}
+const sbCard=()=>window.claude?'':`<section class="card stack" id="sbCard"><h2>Conta e nuvem</h2>${sbCardIn()}</section>`;
+function sbPaint(){const el=$('#sbCard');if(el)el.innerHTML='<h2>Conta e nuvem</h2>'+sbCardIn()}
+const AU=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function sbModal(first){
+  openDlg(first?'Boas-vindas ao Spotter':'Sua conta',`<div class="au-card"><form id="sbForm" novalidate>
+   <div class="au-av">${AU('<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>')}</div>
+   <label class="au-f">${AU('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.500 6 8.500-6"/>')}<input id="sbE" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" aria-label="E-mail"></label>
+   <label class="au-f">${AU('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}<input id="sbP" type="password" autocomplete="current-password" placeholder="Senha (8 ou mais)" aria-label="Senha, mínimo 8 caracteres"></label>
+   <label class="au-r"><input id="sbR" type="checkbox"${SB_REM?' checked':''}>Lembrar de mim</label>
+   <p class="au-err" id="sbErr" role="alert"></p>
+   <button class="au-go" type="submit" value="entrar" id="sbIn">Entrar</button>
+   <button class="au-alt" type="button" id="sbG" data-act="sb-google"${SB_GOOGLE?'':' hidden'}>Entrar com Google</button>
+   <button class="au-link" type="submit" value="novo" id="sbNew">Criar conta</button></form></div>
+   ${first?'<button class="au-link sb-skip" type="button" data-act="dlg-close">Continuar sem conta</button>':''}`);
+  dlg.classList.add('auth');
+  sbProviders();
+}
+function sbWhy(e){const t=(e.info||'')+' '+e.message;
+  if(/invalid_credentials|Invalid login/i.test(t))return 'E-mail ou senha não conferem.';
+  if(/email_not_confirmed|not confirmed/i.test(t))return 'Confirme o e-mail antes de entrar. Veja sua caixa de entrada.';
+  if(/already|user_already_exists/i.test(t))return 'Esse e-mail já tem conta. Toque em Entrar.';
+  if(/weak_password|at least/i.test(t))return 'Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.';
+  if(e.status===429||/rate/i.test(t))return 'Muitas tentativas agora. Espere alguns minutos.';
+  if(/email_address_not_authorized|not authorized/i.test(t))return 'O envio de e-mail ainda não está liberado para esse endereço. Fale com quem criou o app.';
+  if(/email_address_invalid|validation_failed/i.test(t))return 'Confira o e-mail.';
+  return navigator.onLine===false?'Sem internet.':'Não consegui agora. Tente de novo.';
+}
+async function sbLogin(novo){
+  const email=$('#sbE').value.trim().toLowerCase(),password=$('#sbP').value,err=m=>{const e=$('#sbErr');if(e)e.textContent=m};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err('Confira o e-mail.');
+  if(password.length<8)return err('A senha precisa de pelo menos 8 caracteres.');
+  SB_REM=$('#sbR').checked;const bt=[$('#sbNew'),$('#sbIn')];bt.forEach(b=>b.disabled=true);err('Aguarde…');
+  try{const d=await sbReq(novo?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    if(sbKeep(d)){closeDlg();rerender();toast(novo?'Conta criada.':'Você entrou.');sbSync()}
+    else err('Conta criada. Abra o link que chegou no e-mail e depois toque em Entrar.');
+  }catch(e){err(sbWhy(e))}finally{bt.forEach(b=>b.disabled=false)}
+}
+function sbOut(){const t=SB&&SB.at;SB=null;SB_ASK=false;clearTimeout(SB_T);jset(SB_S,null);sset(null);if(t)sbReq('/auth/v1/logout?scope=local',{method:'POST',token:t}).catch(()=>{});closeDlg();rerender();toast('Você saiu. Os dados continuam neste aparelho.')}
+function sbWipe(){ask('Apagar da nuvem?','Somem a cópia da sua conta, os códigos de treino, suas mensagens no chat e os grupos que você criou. O que está neste aparelho continua.','Apagar',async()=>{
+  try{await sbApi('/rest/v1/estados?user_id=eq.'+SB.uid,{method:'DELETE'});await sbApi('/rest/v1/rpc/apagar_codigos',{method:'POST',body:{}});await chRpc('chat_apagar_tudo');jset(SB_M,null);sbOut();toast('Dados apagados da nuvem.')}catch(e){toast('Não consegui apagar agora. Tente de novo.')}},{danger:1})}
+/* código de treino */
+async function sbMakeCode(){
+  const L=shPicked();if(!L)return;const say=m=>{const e=$('#shErr');if(e)e.textContent=m};
+  if(!SB)return say('Para gerar código, entre na sua conta em Perfil.');
+  say('Gerando…');
+  try{const c=await sbApi('/rest/v1/rpc/criar_codigo',{method:'POST',body:{p_conteudo:shBuild(L)}});
+    openDlg('Código do treino',`<p>Quem receber abre o Spotter, vai em Treino, Importar, e digita:</p><p class="sb-code tn" id="sbCode">${esc(c)}</p><button class="btn pri big" type="button" data-act="sb-copy">Copiar código</button>`);
+  }catch(e){say('Não consegui gerar o código. Confira a internet.')}
+}
+async function sbReadCode(){
+  const c=$('#sbC').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),say=m=>{const e=$('#shErr');if(e)e.textContent=m};
+  if(c.length!==8)return say('O código tem 8 letras e números.');
+  say('Buscando…');
+  try{const t=await sbReq('/rest/v1/rpc/ler_codigo',{method:'POST',body:{p_codigo:c}});if(!$('#sbC'))return;if(!t)return say('Não achei esse código.');shPreview(t)}catch(e){say('Não consegui buscar. Confira a internet.')}
+}
+/* ---------- Chat em grupos fechados ----------
+   Só entra quem tem o código. O banco confere cada leitura e envio; aqui é só a tela. */
+let CH={uid:null,list:null,g:null,msgs:new Map(),ver:0,err:'',busy:false,T:0,loaded:false};
+const chRpc=(f,b={})=>sbApi('/rest/v1/rpc/'+f,{method:'POST',body:b});
+const chId=()=>location.hash.startsWith('#chat-')?location.hash.slice(6):null;
+function chWhy(e){const t=(e.info||'')+' '+e.message;
+  const m={codigo_nao_encontrado:'Não achei esse código.',apelido_usado:'Já tem alguém com esse apelido no grupo. Escolha outro.',apelido_invalido:'O apelido precisa ter de 2 a 20 letras.',nome_invalido:'O nome do grupo precisa ter de 2 a 30 letras.',removido:'Você foi removido desse grupo.',grupo_cheio:'O grupo está cheio (50 pessoas).',muitos_grupos:'Você chegou ao limite de grupos.',devagar:'Muitas mensagens seguidas. Espere um pouco.',fora_do_grupo:'Você não está mais nesse grupo.',sem_permissao:'Você não pode fazer isso.'};
+  for(const k in m)if(t.includes(k))return m[k];
+  return navigator.onLine===false?'Sem internet.':e.status===401||e.status===403||e.message==='sessao'?'Entre na conta de novo.':'Não consegui falar com o chat agora.';
+}
+function chReset(){clearTimeout(CH.T);CH={uid:SB&&SB.uid,list:null,g:null,msgs:new Map(),ver:0,err:'',busy:false,T:0,loaded:false}}
+function renderChat(){
+  const id=chId(),v=$('#view');clearTimeout(CH.T);
+  if(CH.uid!==(SB&&SB.uid))chReset();
+  if(!SB){setHeader('Chat');v.innerHTML=window.claude?`<div class="stack"><section class="card"><p>O chat funciona na versão publicada do app.</p></section></div>`:`<div class="stack"><section class="card stack"><h2>Converse com quem treina com você</h2><p class="small">Crie um grupo e mande o código para os amigos. Para usar o chat, entre na sua conta.</p><button class="btn pri big" type="button" data-act="sb-open">Entrar ou criar conta</button></section></div>`;return}
+  if(!id){CH.g=null;setHeader('Chat');chPaintList();chLoadList();return}
+  if(!CH.g||CH.g.id!==id){CH.g=(CH.list||[]).find(g=>g.id===id)||{id,nome:'Grupo'};CH.msgs=new Map();CH.ver=0;CH.loaded=false;CH.err=''}
+  chRoom();chPoll();
+}
+function chPaintList(){
+  if(cur!=='chat'||chId()||!SB)return;
+  const L=CH.list;
+  $('#view').innerHTML=`<div class="stack">
+   <div class="btns two"><button class="btn pri" type="button" data-act="ch-new">Criar grupo</button><button class="btn" type="button" data-act="ch-join">Entrar com código</button></div>
+   ${CH.err?`<p class="small sb-err" role="alert">${esc(CH.err)}</p><button class="btn" type="button" data-act="ch-retry">Tentar de novo</button>`:''}
+   ${!L?(CH.err?'':'<p class="small">Carregando…</p>'):L.length?`<div class="wlist">${L.map(g=>`<a class="wrow ch-g" href="#chat-${esc(g.id)}"><span class="grow"><strong>${esc(g.nome)}</strong><span class="meta">${g.membros} ${g.membros===1?'pessoa':'pessoas'}, você é ${esc(g.apelido)}</span></span>${icon('chevR')}</a>`).join('')}</div>`:'<section class="card"><p>Você ainda não está em nenhum grupo. Crie um e mande o código para os amigos, ou entre com o código que recebeu.</p></section>'}
+  </div>`;
+}
+async function chLoadList(){
+  const uid=CH.uid;
+  try{const l=await chRpc('chat_meus');if(uid!==CH.uid)return;CH.list=l||[];CH.err=''}catch(e){if(uid!==CH.uid)return;CH.err=chWhy(e)}
+  const id=chId();
+  if(!id)chPaintList();else if(cur==='chat'&&CH.list){const g=CH.list.find(x=>x.id===id);if(g){CH.g=g;setHeader(g.nome,{back:'#chat'})}}
+}
+function chRoom(){
+  setHeader(CH.g.nome,{back:'#chat'});
+  const old=$('#chIn'),draft=old&&old.dataset.g===CH.g.id?old.value:'';
+  $('#view').innerHTML=`<div class="ch-room">
+   <div class="btns two"><button class="btn" type="button" data-act="ch-code">Convidar</button><button class="btn" type="button" data-act="ch-people">Pessoas</button></div>
+   <p class="small sb-err" id="chErr" role="alert"></p>
+   <div id="chLog" role="log" aria-label="Mensagens"></div>
+   <form id="chSend" autocomplete="off"><input id="chIn" data-g="${esc(CH.g.id)}" maxlength="500" placeholder="Mensagem" aria-label="Mensagem" enterkeyhint="send"><button class="btn pri" type="submit">Enviar</button></form></div>`;
+  $('#chIn').value=draft;chPaintLog(true);
+  if(!CH.g.codigo)chLoadList();
+}
+function chWhen(t){const d=new Date(t),h=pad(d.getHours())+':'+pad(d.getMinutes());return d.toDateString()===new Date().toDateString()?h:pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+h}
+function chPaintLog(stick){
+  const el=$('#chLog');if(!el)return;
+  const bottom=stick||innerHeight+scrollY>=document.documentElement.scrollHeight-120;
+  const l=[...CH.msgs.values()].sort((a,b)=>a.id-b.id);
+  el.innerHTML=l.length?l.map(m=>{const can=!m.apagada&&(m.meu||CH.g.sou_dono);return `<div class="ch-m${m.meu?' me':''}${m.apagada?' off':''}">${m.meu?'':`<strong>${esc(m.apelido)}</strong>`}<p>${m.apagada?'Mensagem apagada':esc(m.texto)}</p><span class="ch-f tn">${chWhen(m.criado_em)}${can?`<button type="button" data-act="ch-del" data-v="${m.id}">Apagar</button>`:''}</span></div>`}).join(''):`<p class="small ch-empty">${CH.loaded?'Ninguém falou nada ainda. Mande a primeira mensagem.':'Carregando…'}</p>`;
+  if(bottom&&l.length)window.scrollTo(0,document.documentElement.scrollHeight);
+}
+const chShowErr=t=>{const e=$('#chErr');if(e)e.textContent=t};
+/* busca só o que mudou, e só com o chat aberto na tela */
+async function chPoll(){
+  clearTimeout(CH.T);const g=CH.g;
+  if(!SB||!g||cur!=='chat'||chId()!==g.id||document.hidden)return;
+  if(!CH.busy){CH.busy=true;
+    try{const n=await chRpc('chat_ler',{p_grupo:g.id,p_depois:CH.ver});
+      if(CH.g===g){const first=!CH.loaded;CH.loaded=true;(n||[]).forEach(m=>{CH.msgs.set(m.id,m);CH.ver=Math.max(CH.ver,m.versao)});if(first||n.length)chPaintLog(first);chShowErr('')}
+    }catch(e){if(CH.g===g){if(String(e.info).includes('fora_do_grupo')){CH.g=null;CH.list=null;toast('Você não está mais nesse grupo.');go('chat');CH.busy=false;return}chShowErr(chWhy(e))}}
+    CH.busy=false;
+  }
+  clearTimeout(CH.T);CH.T=setTimeout(chPoll,4000);
+}
+async function chSend(){
+  const i=$('#chIn'),t=i.value.trim(),b=$('#chSend button');if(!t||b.disabled||!CH.g)return;b.disabled=true;
+  try{await chRpc('chat_enviar',{p_grupo:CH.g.id,p_texto:t});i.value='';chShowErr('');await chPoll();window.scrollTo(0,document.documentElement.scrollHeight)}catch(e){chShowErr(chWhy(e))}
+  b.disabled=false;
+}
+function chForm(join){
+  openDlg(join?'Entrar com código':'Criar grupo',`<form id="chForm" class="db" style="padding:0" data-join="${join?1:''}" novalidate>
+   <div class="fld"><label for="chA">${join?'Código do grupo':'Nome do grupo'}</label><input id="chA" maxlength="${join?12:30}" autofocus${join?' autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"':''}></div>
+   <div class="fld"><label for="chN">Seu apelido no grupo</label><input id="chN" maxlength="20" value="${esc((S.body&&S.body.name||'').slice(0,20))}"></div>
+   <p class="small">Quem está no grupo vê seu apelido e suas mensagens. Seu e-mail não aparece.</p>
+   <p class="small" id="chFe" role="alert"></p><button class="btn pri big" type="submit">${join?'Entrar':'Criar'}</button></form>`);
+}
+async function chSubmit(f){
+  const join=!!f.dataset.join,a=$('#chA').value.trim(),n=$('#chN').value.trim(),err=m=>{const e=$('#chFe');if(e)e.textContent=m},b=f.querySelector('button');
+  if(join?a.replace(/\W/g,'').length!==8:a.length<2)return err(join?'O código tem 8 letras e números.':'Dê um nome ao grupo.');
+  if(n.length<2)return err('Escreva um apelido.');
+  b.disabled=true;err('Aguarde…');
+  try{const r=join?await chRpc('chat_entrar',{p_codigo:a.toUpperCase().replace(/[^A-Z0-9]/g,''),p_apelido:n}):await chRpc('chat_criar',{p_nome:a,p_apelido:n});
+    closeDlg();CH.list=null;CH.g=null;go('chat-'+r.id);
+  }catch(e){err(chWhy(e));b.disabled=false}
+}
+function chCode(){const c=CH.g&&CH.g.codigo;if(!c)return toast('Carregando o código. Tente de novo.');openDlg('Convidar para o grupo',`<p>Mande este código. A pessoa abre o Spotter, vai em Chat e toca em Entrar com código.</p><p class="sb-code tn" id="sbCode">${esc(c)}</p><button class="btn pri big" type="button" data-act="sb-copy">Copiar código</button>`)}
+async function chPeople(){
+  const g=CH.g;if(!g)return;openDlg('Pessoas','<div id="chP"><p class="small">Carregando…</p></div>');
+  try{const l=await chRpc('chat_pessoas',{p_grupo:g.id});const el=$('#chP');if(!el)return;
+    el.innerHTML=`<ul class="ch-p">${l.map(p=>`<li><span>${esc(p.apelido)}${p.eu?' (você)':''}</span>${p.id&&!p.eu?`<button class="btn danger" type="button" data-act="ch-kick" data-v="${esc(p.id)}" data-n="${esc(p.apelido)}">Remover</button>`:''}</li>`).join('')}</ul><button class="btn danger" type="button" data-act="ch-leave">${g.sou_dono?'Apagar o grupo':'Sair do grupo'}</button>`;
+  }catch(e){const el=$('#chP');if(el)el.innerHTML=`<p class="small">${esc(chWhy(e))}</p>`}
+}
+function chKick(el){const g=CH.g,u=el.dataset.v;ask('Remover do grupo?',el.dataset.n+' não vai conseguir voltar.','Remover',async()=>{try{await chRpc('chat_remover',{p_grupo:g.id,p_user:u});toast('Removido.')}catch(e){toast(chWhy(e))}},{danger:1})}
+function chLeave(){const g=CH.g;ask(g.sou_dono?'Apagar o grupo?':'Sair do grupo?',g.sou_dono?'O grupo e as mensagens somem para todos.':'Para voltar você precisa do código.',g.sou_dono?'Apagar':'Sair',async()=>{try{await chRpc('chat_sair',{p_grupo:g.id});CH.g=null;CH.list=null;go('chat')}catch(e){toast(chWhy(e))}},{danger:1})}
+function chDel(id){const g=CH.g;ask('Apagar mensagem?','Ela some para todo o grupo.','Apagar',async()=>{try{await chRpc('chat_apagar',{p_msg:+id});if(CH.g===g)chPoll()}catch(e){toast(chWhy(e))}},{danger:1})}
+/* ---------- Entrar com Google (PKCE) ----------
+   O botão só aparece quando o Google está ligado no projeto. A volta traz um código de uso único, nunca a sessão pronta. */
+const SB_PK='spotter.sb.pkce';
+let SB_GOOGLE=false;
+async function sbProviders(){
+  try{const d=await sbReq('/auth/v1/settings');SB_GOOGLE=!!(d&&d.external&&d.external.google)}catch(e){}
+  const b=$('#sbG');if(b)b.hidden=!SB_GOOGLE;
+}
+const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function sbGoogle(){
+  try{
+    const v=b64u(crypto.getRandomValues(new Uint8Array(48))),c=b64u(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+    jset(SB_PK,{v,at:Date.now(),rem:!$('#sbR')||$('#sbR').checked});
+    location.assign(SB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+'/')+'&code_challenge='+c+'&code_challenge_method=s256');
+  }catch(e){const el=$('#sbErr');if(el)el.textContent='Não consegui abrir o Google neste navegador.'}
+}
+async function sbReturn(){
+  const q=new URLSearchParams(location.search),code=q.get('code'),fail=q.get('error');
+  if(!code&&!fail)return;
+  const p=jget(SB_PK,null);if(!p)return;
+  jset(SB_PK,null);history.replaceState(null,'',location.pathname+location.hash);
+  if(fail||Date.now()-p.at>600000)return toast('A entrada com Google não foi concluída.');
+  try{const d=await sbReq('/auth/v1/token?grant_type=pkce',{method:'POST',body:{auth_code:code,code_verifier:p.v}});
+    SB_REM=p.rem!==false;if(!sbKeep(d))throw new Error('sessao');go('perfil');rerender();toast('Você entrou.');sbSync();
+  }catch(e){toast('Não consegui entrar com Google. Tente de novo.')}
+}
+/* ---------- Primeiro acesso ----------
+   Mostra a entrada uma única vez para quem não tem conta. Dá para seguir sem conta: o app funciona igual. */
+const SB_W='spotter.welcome';
+function sbWelcome(){
+  if(window.claude||SB||jget(SB_W,0)||location.search.includes('code=')||location.search.includes('error='))return;
+  if(dlg.open)closeDlg();
+  sbModal(true);
+  const fim=()=>{dlg.removeEventListener('close',fim);jset(SB_W,1)};
+  dlg.classList.add('welcome');dlg.addEventListener('close',fim);
+}
 const KEY='spotter.v1';
 let S;
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.workouts)&&d.settings)return d}catch(e){}return null}
-function save(touch=true){if(touch)S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueCloud()}
+function save(touch=true){if(touch)S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueCloud();if(touch&&typeof SB_URL==='string')try{sbQueue()}catch(e){}}
 let saveT=0;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,300)};
 
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1238,17 +1559,18 @@ const skHist=()=>`<div class="stack"><div class="statg">${[1,2,3,4].map(()=>`<di
 let toastT=0;
 function toast(msg,kind=''){const t=$('#toast');t.className='toast '+kind;t.innerHTML=(kind==='pr'?icon('trophy'):'')+esc(msg);requestAnimationFrame(()=>t.classList.add('show'));clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)}
 const dlg=$('#dlg');
-function openDlg(title,body){$('#dlgIn').innerHTML=`<div class="dh"><h2>${title}</h2><button class="iconbtn" type="button" data-act="dlg-close" aria-label="Fechar">${icon('x')}</button></div><div class="db">${body}</div>`;if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}const f=$('#dlgIn [autofocus]');if(f)f.focus();else{dlg.tabIndex=-1;dlg.focus()}dlg.scrollTop=0}
+function openDlg(title,body){dlg.classList.remove('auth','welcome');$('#dlgIn').innerHTML=`<div class="dh"><h2>${title}</h2><button class="iconbtn" type="button" data-act="dlg-close" aria-label="Fechar">${icon('x')}</button></div><div class="db">${body}</div>`;if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}const f=$('#dlgIn [autofocus]');if(f)f.focus();else{dlg.tabIndex=-1;dlg.focus()}dlg.scrollTop=0}
 function closeDlg(){if(dlg.open){if(dlg.close)dlg.close();else dlg.removeAttribute('open')}}
 let pend=null,pendAlt=null;
 function ask(title,msg,ok,fn,opt={}){pend=fn;pendAlt=opt.alt||null;openDlg(esc(title),`<p>${esc(msg)}</p><div class="btns two">${opt.alt?`<button class="btn" data-act="alt" type="button">${esc(opt.altLabel)}</button>`:`<button class="btn" data-act="dlg-close" type="button">Cancelar</button>`}<button class="btn ${opt.danger?'danger':'pri'}" data-act="ok" type="button">${esc(ok)}</button></div>`)}
 
-const ROUTES=[['hoje','Hoje','home'],['exercicios','Exercícios','dumbbell'],['treino','Treino','list'],['calorias','Calorias','flame'],['historico','Histórico','chart']];
+const ROUTES=[['hoje','Hoje','home'],['exercicios','Exercícios','dumbbell'],['treino','Treino','list'],['calorias','Calorias','flame'],['historico','Histórico','chart'],['chat','Chat','chat']];
 let cur='hoje',first=true;
 function go(r){if(location.hash==='#'+r)route();else location.hash=r}
 function route(){
   cancelAnimationFrame(rafId);if(chartRO){chartRO.disconnect();chartRO=null}if(bodyRO){bodyRO.disconnect();bodyRO=null}
   const h=location.hash.slice(1)||'hoje';const skl=first||net()==='slow';first=false;
+  if(h.startsWith('chat-')){cur='chat';setNav();renderAvBtn();renderSetPanel();renderChat();window.scrollTo(0,0);return}
   if(h.startsWith('ex-')){cur='exercicios';setNav();renderAvBtn();renderSetPanel();renderDetail(h.slice(3));window.scrollTo(0,0);return}
   cur=ROUTES.some(r=>r[0]===h)||h==='perfil'||h==='timer'||h==='dieta'?h:'hoje';setNav();renderAvBtn();VIEWS[cur](skl);renderSetPanel();window.scrollTo(0,0);
 }
@@ -1474,7 +1796,7 @@ function shareModal(id){
   openDlg('Compartilhar treinos',`<p class="small">Vão os nomes, exercícios, séries e repetições. Histórico, peso e medidas não vão.</p>
    <div class="stack sh-list">${L.map(r=>`<label class="sh-row"><input type="checkbox" class="sh-ck" value="${esc(r.id)}"${!id||r.id===id?' checked':''}><span><strong>${esc(r.name)}</strong><span class="meta">${esc(r.mod)} · ${r.items.length} ${r.items.length===1?'exercício':'exercícios'}</span></span></label>`).join('')}</div>
    <p class="small" id="shErr" role="alert"></p>
-   <div class="stack">${shCanSend()?`<button class="btn pri big" type="button" data-act="sh-send">${icon('send')}Enviar arquivo</button>`:''}<div class="btns two"><button class="btn${shCanSend()?'':' pri'}" type="button" data-act="sh-file">Baixar arquivo</button><button class="btn" type="button" data-act="sh-copy">Copiar texto</button></div></div>`);
+   <div class="stack">${window.claude?'':`<button class="btn big" type="button" data-act="sb-code">Gerar código</button>`}${shCanSend()?`<button class="btn pri big" type="button" data-act="sh-send">${icon('send')}Enviar arquivo</button>`:''}<div class="btns two"><button class="btn${shCanSend()?'':' pri'}" type="button" data-act="sh-file">Baixar arquivo</button><button class="btn" type="button" data-act="sh-copy">Copiar texto</button></div></div>`);
 }
 function shPicked(){const ids=new Set([...document.querySelectorAll('.sh-ck:checked')].map(x=>x.value)),L=S.routines.filter(r=>ids.has(r.id));if(!L.length){$('#shErr').textContent='Marque pelo menos um treino.';return null}$('#shErr').textContent='';return L}
 function shDownload(L){const a=document.createElement('a'),f=shFile(shBuild(L));a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Arquivo baixado.')}
@@ -1482,7 +1804,7 @@ function shSend(){const L=shPicked();if(!L)return;navigator.share({files:[shFile
 function shCopy(){const L=shPicked();if(!L)return;const t=shBuild(L),fail=()=>{const e=$('#shErr');if(e)e.textContent='Não consegui copiar. Use Baixar arquivo.'};
   if(!navigator.clipboard){fail();return}navigator.clipboard.writeText(t).then(()=>{closeDlg();toast('Texto copiado. Cole na conversa.')},fail)}
 function importModal(){
-  IMP=null;openDlg('Importar treinos',`<div class="fld"><label for="shIn">Arquivo que você recebeu</label><input id="shIn" type="file" accept=".txt,.json,text/plain,application/json"></div>
+  IMP=null;openDlg('Importar treinos',`${window.claude?'':`<div class="fld"><label for="sbC">Código do treino</label><input id="sbC" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 letras e números"></div><button class="btn" type="button" data-act="sb-read">Buscar pelo código</button>`}<div class="fld"><label for="shIn">Arquivo que você recebeu</label><input id="shIn" type="file" accept=".txt,.json,text/plain,application/json"></div>
    <div class="fld"><label for="shTx">Ou cole o texto inteiro</label><textarea id="shTx" rows="6" placeholder="Cole aqui"></textarea></div><p class="small" id="shErr" role="alert"></p>
    <div class="btns two"><button class="btn" type="button" data-act="dlg-close">Cancelar</button><button class="btn pri" type="button" data-act="sh-read">Continuar</button></div>`);
 }
@@ -2107,10 +2429,15 @@ function parseLabel(txt){
     if(out.g){const near=(x,y)=>Math.abs(x-y)<=Math.max(2,y*.2);if(near(a[1],a[0]*out.g/100))return a[1];if(near(a[0],a[1]*out.g/100))return a[0]}return a[1]};
   const row=re=>{const l=L.find(x=>re.test(x));if(!l)return undefined;const rest=l.slice(l.search(re)).replace(re,' ').replace(/\([^)]*\)?/g,' ').replace(/^[^0-9]*\)/,' ').replace(/\d+(\.\d+)?\s*(kj|%)/g,' ');
     return pick((rest.match(/\d+(\.\d+)?/g)||[]).map(Number))};
-  out.k=row(/valor\s*energ\w*|energetico|calorias/);
+  const KC=/va[l1i|]or\s*(?:ener\w*|ca[l1i]or\w*)|ener[gq]\w*|ca[l1i]orias|calories/;
+  out.k=row(KC);
+  /* o número pode ter caído na linha de baixo, ou vir só como "120 kcal" em outro ponto */
+  if(out.k===undefined){const i=L.findIndex(x=>KC.test(x)),nx=i>=0?L[i+1]||'':'';if(/^\(?\s*(kcal|\d)/.test(nx)&&!/prote|carbo|gordura/.test(nx)){const t=nx.replace(/\([^)]*\)?/g,' ').replace(/\d+(\.\d+)?\s*(kj|%)/g,' ');out.k=pick((t.match(/\d+(\.\d+)?/g)||[]).map(Number))}}
+  if(out.k===undefined){const t=L.filter(x=>!/2\s?\.?\s?000|valores diarios|dieta/.test(x)).join('\n');out.k=pick([...t.matchAll(/(\d+(?:\.\d+)?)\s*kca[l1i]/g)].map(x=>+x[1]))}
   out.p=row(/prote\w*/);out.c=row(/carbo\w*/);out.f=row(/gorduras?\s*totais/);
   if(out.k>2000)delete out.k;
   for(const x of ['p','c','f'])if(out[x]>Math.min(300,out.g||300))delete out[x];
+  if(out.k===undefined&&out.p!==undefined&&out.c!==undefined&&out.f!==undefined){out.k=Math.round(4*out.p+4*out.c+9*out.f);out.calc=true}
   return out;
 }
 const macroOff=(k,p,c,f)=>k>40&&Math.abs(4*p+4*c+9*f-k)/k>.3;
@@ -2137,6 +2464,8 @@ async function readPhoto(file){
     for(const [key,id] of Object.entries(ids)){$(id).value=v[key]!=null?fIn(v[key]):'';if(v[key]!=null&&key!=='g')n++}
     if(v.unit)$('#myU').value=v.unit;
     if(!n){say('Não consegui ler os valores. Tire outra foto, de frente e com boa luz, ou digite.');return}
+    if(v.calc){say('Não li as calorias na foto, então calculei por proteína, carboidrato e gordura. Confira com o rótulo.');return}
+    if(v.k==null){say('Li parte da tabela, mas não as calorias. Digite o valor em Calorias (kcal).');return}
     const warn=v.k!=null&&v.p!=null&&v.c!=null&&v.f!=null&&macroOff(v.k,v.p,v.c,v.f);
     say(`${n<4?'Li só parte da tabela. Complete o que ficou em branco':'Preenchi os campos. Confira com o rótulo antes de salvar'}${warn?'. Os números não batem entre si, olhe com atenção':''}.`);
   }catch(e){say(navigator.onLine===false?'Sem internet para baixar o leitor. Digite os valores.':'Não consegui ler essa foto. Digite os valores ou tente outra.')}
@@ -2235,6 +2564,7 @@ function perfilHTML(){
    <p class="small">Usados no avatar, no IMC, no gasto em repouso e na estimativa de gordura.</p></section>
    <div id="pfStats">${pfStats()}</div>
    <section class="card"><h2>Aparência</h2><div class="seg" role="group" aria-label="Tema">${Object.entries(THEMES).map(([k,l])=>`<button data-act="theme" data-v="${k}" aria-pressed="${(S.settings.theme||'escuro')===k}">${l}</button>`).join('')}</div><p class="small">Automático segue o tema do seu aparelho.</p></section>
+   ${sbCard()}
    <section class="card"><h2>Onde seus dados ficam</h2><div id="cloudSt">${cloudHTML()}</div><div id="abkSt">${abkHTML()}</div><div class="btns two"><button class="btn" data-act="bk-open">${icon('copy')}Fazer backup</button><button class="btn" data-act="bk-restore">${icon('rotate')}Restaurar backup</button></div><div class="btns"><button class="btn" data-act="abk-open">${icon('rotate')}Backups automáticos</button></div></section></div></div>
   <div class="hgrid"><section class="card"><h2>Peso</h2><div class="fig"><svg id="wChart" role="img" aria-label="Gráfico de evolução do peso"></svg></div></section>
    <section class="card"><h2>Medidas</h2><div id="pfMeas">${pfMeas()}</div></section></div>
@@ -2404,7 +2734,7 @@ function nameModal(first){
 }
 function greet(){const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 
-const VIEWS={hoje:renderHoje,exercicios:renderExercicios,treino:renderTreino,timer:renderTimer,historico:renderHistorico,perfil:renderPerfil,calorias:renderCalorias,dieta:renderDieta};
+const VIEWS={chat:()=>renderChat(),hoje:renderHoje,exercicios:renderExercicios,treino:renderTreino,timer:renderTimer,historico:renderHistorico,perfil:renderPerfil,calorias:renderCalorias,dieta:renderDieta};
 const ACT={
   intensity:el=>{S.settings.intensity=el.dataset.v;S.settings.hiit={...INT[el.dataset.v].hiit};save();rerender();toast(`Intensidade ${INT[el.dataset.v].label.toLowerCase()}: descanso de ${I().rest} s.`)},
   goal:el=>{S.settings.weeklyGoal=clamp(S.settings.weeklyGoal+(+el.dataset.d),1,7);save();rerender()},
@@ -2468,6 +2798,23 @@ const ACT={
   'no-food':el=>{const D=dietState(),v=el.dataset.v;D.no=D.no.includes(v)?D.no.filter(x=>x!==v):[...D.no,v];save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
   'gain-rec':()=>{gainState().term=null;save();const w=$('#gTerm');if(w)w.value='';$('#gOut').innerHTML=gainOut()},
   'chart-ex':el=>{HS.ex=el.dataset.ex;const y=window.scrollY;$('#hb').innerHTML=histHTML();afterHist();window.scrollTo(0,y)},
+  'sb-open':()=>sbModal(false),
+  'sb-google':()=>sbGoogle(),
+  'ch-new':()=>chForm(false),
+  'ch-join':()=>chForm(true),
+  'ch-retry':()=>{CH.err='';chPaintList();chLoadList()},
+  'ch-code':()=>chCode(),
+  'ch-people':()=>chPeople(),
+  'ch-kick':el=>chKick(el),
+  'ch-leave':()=>chLeave(),
+  'ch-del':el=>chDel(el.dataset.v),
+  'sb-sync':()=>sbSync(),
+  'sb-out':()=>sbOut(),
+  'sb-wipe':()=>sbWipe(),
+  'sb-use':async el=>{const row=SB_ROW,v=el.dataset.v;SB_ASK=false;closeDlg();try{await abkTick(true)}catch(e){}try{if(v==='cloud'){if(row&&sbApply(row))sbSay('Dados da conta aplicados.')}else await sbPush(row)}catch(e){sbSay('Não deu para falar com a nuvem agora.',true)}},
+  'sb-code':()=>sbMakeCode(),
+  'sb-read':()=>sbReadCode(),
+  'sb-copy':()=>{const t=$('#sbCode').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{closeDlg();toast('Código copiado.')},()=>toast('Não consegui copiar. Anote o código.'));else toast('Anote o código.')},
   'sh-open':el=>shareModal(el.dataset.id),
   'sh-send':()=>shSend(),
   'sh-file':()=>{const L=shPicked();if(L){shDownload(L);closeDlg()}},
@@ -2558,6 +2905,9 @@ document.addEventListener('submit',e=>{
     S.body.height=r1(h);S.body.age=a;S.body.sex=$('#suS').value;
     if(r1(k)!==kgAt()){const e=S.body.log.find(x=>x.date===today());if(e)e.kg=r1(k);else S.body.log.push({id:uid(),date:today(),kg:r1(k),m:{}})}
     save();renderAvBtn();rerender();window.scrollTo(0,0);toast('Dados salvos.');return}
+  if(f.id==='chSend'){chSend();return}
+  if(f.id==='chForm'){chSubmit(f);return}
+  if(f.id==='sbForm'){sbLogin(!!(e.submitter&&e.submitter.value==='novo'));return}
   if(f.id==='mineForm'){mineSave();return}
   if(f.id==='timesForm'){const D=dietState(),off=[],times={};SLOTS.forEach(([id])=>{if(!$('#on-'+id).checked)off.push(id);times[id]=$('#tm-'+id).value||timeOf(id)});
     if(SLOTS.length-off.length<3){$('#tmErr').textContent='Deixe pelo menos 3 refeições ligadas.';return}
@@ -2591,6 +2941,7 @@ document.addEventListener('pointerdown',()=>ac(),{once:true});
 const loaded=load();S=loaded||emptyState();
 fixState();
 applyTheme();renderNet();renderSound();setNav();route();renderRest();save(false);initCloud();initAutoBk(!loaded);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbSync();else if(SB){clearTimeout(SB_T);sbSync()}});addEventListener('online',()=>sbSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)chPoll()});setTimeout(sbSync,1500);
 function initPWA(){
   if(!('serviceWorker' in navigator))return;
   const okHost=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
@@ -2614,7 +2965,7 @@ function initPWA(){
   if(document.readyState==='complete')register();else addEventListener('load',register);
 }
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-initPWA();
+initPWA();sbReturn();setTimeout(sbWelcome,1000);
 
 {const sp=$('#splash');setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},900)}
 let WL=null,wlAt=0;
