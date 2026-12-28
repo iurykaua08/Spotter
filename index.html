@@ -643,6 +643,7 @@ dialog.auth .au-f input{flex:1;min-width:0;background:none;border:0;border-radiu
 .ph{position:relative;overflow:hidden;cursor:pointer;text-align:center}.ph input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.ph:focus-within{outline:2px solid var(--acl);outline-offset:2px}
 .db>.btn+.btn,#dlgIn .db>.wlist+.btn{margin-top:10px}
 .sug-l.qz-t li{display:block;white-space:normal;text-align:left}.sug-l.qz-t li>span{display:block;white-space:normal;overflow:visible;text-overflow:clip;min-width:0;text-align:left}.sug-l.qz-t li span:last-child{white-space:normal;text-align:left}
+.meal li>.fsw{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.meal li>.fsw>span:first-child{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-color:var(--mut)}.preco{color:var(--mut);font-size:.85em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1464,7 +1465,7 @@ function qzShow(){
   else if(s==='dias'){t='Quantos dias por semana você treina?';b=`<div class="wlist">${[2,3,4,5,6].map(n=>qzOpt('dias',n,n+' dias')).join('')}</div>`}
   else if(s==='local'){t='Onde você vai treinar?';b=`<div class="wlist">${qzOpt('local','academia','Na academia','Com aparelhos e pesos')}${qzOpt('local','casa','Em casa','Sem aparelhos, só uma cadeira')}</div>`}
   else if(s==='nivel'){t='Você já treina?';b=`<div class="wlist">${qzOpt('nivel','novo','Estou começando','Menos séries e exercícios mais simples')}${qzOpt('nivel','exp','Já treino há alguns meses')}</div>`}
-  else if(s==='comida'){t='Tem algo que você não come?';b=`<div class="chips cwrap">${NOFOOD.map(([k,l])=>`<button type="button" class="chip" data-act="qz-food" data-v="${k}" aria-pressed="${a.no.includes(k)}">${l}</button>`).join('')}</div><p class="small">Pode deixar tudo desmarcado.</p><button class="btn pri big" type="button" data-act="qz-pick" data-k="fim" data-v="1">Ver meu plano</button>`}
+  else if(s==='comida'){t='Tem algo que você não come?';b=`${noPicker(a.no,'qz-food')}<button class="btn pri big" type="button" data-act="qz-pick" data-k="fim" data-v="1">Ver meu plano</button>`}
   else{const r=qzTry(a);
     if(r.err){t='Não dá para montar assim';b=`<p>${esc(r.err)}</p><button class="btn pri big" type="button" data-act="qz-edit">Corrigir meus dados</button>`}
     else{const L=qzRoutines(a),fica=qzKeep().length;t='Seu plano';
@@ -2490,7 +2491,7 @@ const MEALS={
     ['s5','Banana com abacate',[['banana',2,1,5],['abacate',4,1,6]]],
     ['s6','Cuscuz com atum',[['cuscuz',250,50,500],['atum',80,40,160]]]]
 };
-const dietState=()=>{const D=S.body.diet||(S.body.diet={});if(!D.times)D.times={};if(!Array.isArray(D.off))D.off=[];if(!D.pick)D.pick={};if(!Array.isArray(D.no))D.no=[];return D};
+const dietState=()=>{const D=S.body.diet||(S.body.diet={});if(!D.times)D.times={};if(!Array.isArray(D.off))D.off=[];if(!D.pick)D.pick={};if(!Array.isArray(D.no))D.no=[];if(!D.sub)D.sub={};return D};
 const dietDone=()=>{const d=dietState().done;return d&&d.date===today()?{...d.s}:{}};
 const timeOf=id=>dietState().times[id]||SLOTS.find(x=>x[0]===id)[2];
 const foodU=(f,q)=>f[8]==='g'?q/10:q;
@@ -2499,8 +2500,6 @@ function qtyTxt(id,q){
   if(f[8]==='g')return `${fmtN(q)} g de ${f[0]}${id==='amendoim'?` (${n(q/30)} ${q>30?'punhados':'punhado'})`:''}`;
   return `${n(q)} ${q>1?f[1]:f[0]}`;
 }
-const mealOk=(o,no)=>!o[2].some(([f])=>FOODS[f][7].some(t=>no.includes(t)));
-const mealOpts=id=>{const no=dietState().no;return MEALS[id].filter(o=>mealOk(o,no))};
 /* acha as porções que chegam mais perto das calorias e da proteína da refeição sem fugir das proporções do prato */
 function fitMeal(o,K,P){
   const it=o[2],n=it.length,F=it.map(x=>FOODS[x[0]]),sum=q=>q.reduce((a,v,i)=>{const u=foodU(F[i],v);a.k+=u*F[i][3];a.p+=u*F[i][4];a.c+=u*F[i][5];a.f+=u*F[i][6];return a},{k:0,p:0,c:0,f:0});
@@ -2513,8 +2512,120 @@ function fitMeal(o,K,P){
     for(let i=0;i<n;i++)for(const d of [-1,1]){const a=mv(q,i,d);if(!a)continue;test(a);for(let j=0;j<n;j++)if(j!==i)for(const e of [-1,1]){const b=mv(a,j,e);if(b)test(b)}}
     if(!nq)break;q=nq;
   }
-  return {...sum(q),items:it.map((x,i)=>({f:x[0],q:q[i],k:foodU(F[i],q[i])*F[i][3]})).filter(x=>x.q>0)};
+  return {...sum(q),items:it.map((x,i)=>({f:x[0],o:x[4]||x[0],q:q[i],k:foodU(F[i],q[i])*F[i][3]})).filter(x=>x.q>0)};
 }
+/* ---------- Trocas por faixa de preço e busca de alergias ----------
+   Valores por unidade ou por 10 g, aproximados (TACO/USDA). A faixa de preço compara os alimentos entre si; não é preço. */
+Object.assign(FOODS,{
+  batatai:['batata inglesa cozida','',50,5.2,.12,1.19,0,[],'g'],
+  arrozint:['colher (sopa) de arroz integral','colheres (sopa) de arroz integral',1,31,.65,6.5,.25,[]],
+  quinoa:['quinoa cozida','',50,12,.44,2.13,.19,[],'g'],
+  paoint:['fatia de pão integral','fatias de pão integral',1,63,2.4,12,.9,['gluten']],
+  sobrecoxa:['sobrecoxa de frango sem pele','',20,23.3,2.92,0,1.2,['carne'],'g'],
+  patinho:['patinho moído','',20,21.9,3.59,0,.73,['carne'],'g'],
+  sardinha:['sardinha em lata','',20,28.5,1.59,0,2.4,['peixe'],'g'],
+  salmao:['salmão grelhado','',20,22.9,2.39,0,1.4,['peixe'],'g'],
+  lentilha:['colher (sopa) de lentilha','colheres (sopa) de lentilha',1,17,1.1,2.9,.1,[]],
+  ervilha:['colher (sopa) de ervilha','colheres (sopa) de ervilha',1,15,.9,2.7,.1,[]],
+  pera:['pera','peras',1,70,.8,18,.2,[]],
+  uva:['cacho pequeno de uva','cachos pequenos de uva',.5,53,.7,13.6,.2,[]],
+  morango:['xícara de morango','xícaras de morango',.5,44,1.3,10,.4,[]],
+  leitepo:['colher (sopa) de leite em pó','colheres (sopa) de leite em pó',1,50,2.5,3.9,2.7,['leite']],
+  soja:['copo de bebida de soja','copos de bebida de soja',.5,80,6,6,3.5,['soja']],
+  bebaveia:['copo de bebida de aveia','copos de bebida de aveia',.5,100,2,17,3,['gluten']],
+  grego:['pote de iogurte grego','potes de iogurte grego',1,110,5,11,5,['leite']],
+  coalho:['fatia de queijo coalho','fatias de queijo coalho',1,100,6.9,1,7.5,['leite']],
+  requeijao:['colher (sopa) de requeijão','colheres (sopa) de requeijão',1,77,2.9,.7,6.9,['leite']],
+  margarina:['colher (chá) de margarina','colheres (chá) de margarina',1,33,0,0,3.7,['leite']],
+  castanha:['castanha de caju','',10,5.7,.185,.29,.46,['castanha'],'g'],
+  castpara:['castanha-do-pará','',5,6.4,.145,.15,.635,['castanha'],'g'],
+  granola:['colher (sopa) de granola','colheres (sopa) de granola',1,42,1,7,1.2,['gluten','castanha','amendoim']],
+  linhaca:['colher (sopa) de linhaça','colheres (sopa) de linhaça',1,50,1.4,4.3,3.2,[]]
+});
+FOODS.cuscuz[7]=['milho'];
+NOFOOD.push(['castanha','Castanhas e nozes']);
+const FL={pao:'Pão francês',paoint:'Pão integral',tapioca:'Tapioca',cuscuz:'Cuscuz',arroz:'Arroz',arrozint:'Arroz integral',macarrao:'Macarrão',batatai:'Batata inglesa',batata:'Batata-doce',macaxeira:'Macaxeira',quinoa:'Quinoa',
+  ovo:'Ovo',frango:'Peito de frango',sobrecoxa:'Sobrecoxa',carne:'Carne moída',patinho:'Patinho',peixe:'Filé de peixe',atum:'Atum',sardinha:'Sardinha',salmao:'Salmão',tofu:'Tofu',
+  feijao:'Feijão',grao:'Grão-de-bico',lentilha:'Lentilha',ervilha:'Ervilha',banana:'Banana',maca:'Maçã',laranja:'Laranja',mamao:'Mamão',pera:'Pera',uva:'Uva',morango:'Morango',
+  leite:'Leite',leitepo:'Leite em pó',soja:'Bebida de soja',bebaveia:'Bebida de aveia',iogurte:'Iogurte natural',grego:'Iogurte grego',queijo:'Muçarela',coalho:'Queijo coalho',requeijao:'Requeijão',
+  manteiga:'Manteiga',margarina:'Margarina',azeite:'Azeite',abacate:'Abacate',amendoim:'Amendoim',pasta:'Pasta de amendoim',castanha:'Castanha de caju',castpara:'Castanha-do-pará',aveia:'Aveia',linhaca:'Linhaça',granola:'Granola',salada:'Salada'};
+/* 1 mais barato, 2 médio, 3 mais caro */
+const TIER={pao:1,cuscuz:1,tapioca:2,paoint:2,arroz:1,macarrao:1,batatai:1,macaxeira:1,batata:2,arrozint:2,quinoa:3,ovo:1,sardinha:1,sobrecoxa:1,frango:2,carne:2,atum:2,peixe:2,tofu:2,patinho:3,salmao:3,
+  feijao:1,ervilha:1,lentilha:2,grao:3,banana:1,laranja:1,mamao:1,maca:2,pera:2,uva:3,morango:3,leite:1,leitepo:1,soja:2,bebaveia:3,iogurte:1,grego:3,queijo:2,coalho:2,requeijao:2,margarina:1,manteiga:2,azeite:3,abacate:2,amendoim:1,pasta:2,castanha:3,castpara:3,aveia:1,linhaca:2,granola:3};
+const GRUPOS=[['arroz','macarrao','batatai','batata','macaxeira','arrozint','quinoa','cuscuz'],['pao','tapioca','paoint'],
+  ['frango','ovo','sardinha','sobrecoxa','carne','atum','peixe','tofu','patinho','salmao'],['feijao','ervilha','lentilha','grao'],
+  ['banana','laranja','mamao','maca','pera','uva','morango'],['leite','leitepo','soja','bebaveia'],['iogurte','grego'],['queijo','coalho','requeijao'],
+  ['manteiga','margarina','azeite','abacate'],['amendoim','pasta','castanha','castpara'],['aveia','linhaca','granola']];
+const grupo=f=>f==='iogurte'?['iogurte','leite','grego','soja']:GRUPOS.find(g=>g.includes(f))||[f];
+const tier=f=>TIER[f]?'$'.repeat(TIER[f]):'';
+const semAc=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const palavras=t=>semAc(t).split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.replace(/s$/,''));
+function liberado(f,no){
+  if(FOODS[f][7].some(t=>no.includes(t))||no.includes('f:'+f))return false;
+  const nome=palavras(FOODS[f][0]+' '+(FL[f]||''));
+  return !no.some(x=>x.startsWith('x:')&&palavras(x.slice(2)).every(w=>nome.includes(w)));
+}
+/* converte a porção para outro alimento mantendo as calorias (nas carnes, mantendo a proteína) */
+function converte([f,ref,min,max],to){
+  const A=FOODS[f],B=FOODS[to],por=(F,i)=>F[8]==='g'?F[i]/10:F[i];let k=por(A,3)/por(B,3);
+  if(GRUPOS[2].includes(f))k=Math.min(por(A,4)/por(B,4),k*1.4);
+  const st=B[2],ar=v=>Math.round(v*k/st)*st,r=Math.max(st,ar(ref));
+  return [to,r,min?Math.max(st,ar(min)):0,Math.max(r,ar(max))];
+}
+function adapta(slot,o){
+  const D=dietState(),no=D.no,itens=[];let base=0;
+  o[2].forEach((it,i)=>{
+    const f=it[0],usados=o[2].map(x=>x[0]);let to=D.sub[slot+':'+f];
+    if(!to||!liberado(to,no))to=liberado(f,no)?f:grupo(f).filter(g=>g!==f&&!usados.includes(g)&&liberado(g,no)).sort((a,b)=>TIER[a]-TIER[b])[0];
+    if(!to)return;
+    if(i<2&&to!=='salada')base++;
+    itens.push([...(to===f?it:converte(it,to)),f]);
+  });
+  if(!base)return null;
+  const mudou=itens.length!==o[2].length||itens.some(x=>x[0]!==x[4]);
+  const nomes=itens.map(x=>FL[x[0]]).slice(0,3).map((n,i)=>i?n.toLowerCase():n);
+  return [o[0],mudou?nomes.join(', '):o[1],itens];
+}
+const mealOk=(o,no)=>o[2].every(([f])=>liberado(f,no));
+/* primeiro os pratos que já servem; se não sobrar nenhum, adapta trocando o que você não come */
+function mealOpts(id){
+  const no=dietState().no,ok=MEALS[id].filter(o=>mealOk(o,no));
+  return (ok.length?ok:MEALS[id]).map(o=>adapta(id,o)).filter(Boolean);
+}
+const itemRow=(m,x)=>{const t=`<span>${qtyTxt(x.f,x.q)}</span><span class="tn">${fmtN(Math.round(x.k))} kcal${tier(x.f)?` <b class="preco">${tier(x.f)}</b>`:''}</span>`;
+  return grupo(x.o).length>1?`<li><button type="button" class="fsw" data-act="food-swap" data-m="${m.id}" data-f="${x.o}" aria-label="Trocar ${esc(FL[x.f])}">${t}</button></li>`:`<li>${t}</li>`};
+function foodModal(slot,orig){
+  const P=dietPlan(),m=P&&P.meals.find(x=>x.id===slot);if(!m)return;
+  const D=dietState(),o=MEALS[slot].find(x=>x[0]===m.o),atual=(m.items.find(x=>x.o===orig)||{}).f;if(!atual)return;
+  const outros=m.items.filter(x=>x.o!==orig).map(x=>x.f),cand=grupo(orig).filter(f=>f!==atual&&!outros.includes(f)&&liberado(f,D.no));
+  /* uma opção de cada faixa antes de repetir faixa */
+  const esc3=[];[1,2,3].forEach(t=>{const f=cand.find(c=>TIER[c]===t&&t!==TIER[atual]);if(f)esc3.push(f)});
+  cand.forEach(f=>{if(esc3.length<3&&!esc3.includes(f))esc3.push(f)});
+  const lista=[atual,...esc3.slice(0,3)].sort((a,b)=>TIER[a]-TIER[b]),k=slot+':'+orig,antes=D.sub[k];
+  const linhas=lista.map(f=>{D.sub[k]=f;const r=fitMeal(adapta(slot,o),m.K,m.P),it=r.items.find(x=>x.o===orig);
+    return it?`<button class="wrow" type="button" data-act="food-pick" data-m="${slot}" data-f="${orig}" data-v="${f}" aria-pressed="${f===atual}"><span class="grow"><strong>${FL[f]} <b class="preco">${tier(f)}</b></strong><span class="meta">${qtyTxt(f,it.q)} · ${fmtN(Math.round(it.k))} kcal</span></span>${f===atual?'<span class="pill ativo">Atual</span>':''}</button>`:''}).join('');
+  if(antes)D.sub[k]=antes;else delete D.sub[k];
+  openDlg('Trocar '+FL[atual].toLowerCase(),`<div class="wlist">${linhas}</div>${lista.length<2?'<p class="small">Não há outra opção com o que você marcou que não come.</p>':''}<p class="small">$ mais barato, $$ médio, $$$ mais caro. A faixa é aproximada e muda de uma região para outra.</p>`);
+}
+/* ---- busca do que não comer ---- */
+const NO_ALIAS={leite:'lactose laticinio queijo iogurte manteiga caseina',gluten:'trigo celiaco cevada centeio',ovo:'albumina clara gema',peixe:'atum sardinha salmao',carne:'frango boi',soja:'tofu',amendoim:'pasta de amendoim',castanha:'castanha nozes amendoa avela pistache oleaginosas'};
+const noCatalogo=()=>[...NOFOOD.map(([k,l])=>[k,l,l+' '+(NO_ALIAS[k]||'')]),['milho','Milho','milho cuscuz fuba'],
+  ...Object.keys(FL).map(f=>['f:'+f,FL[f],FL[f]+' '+FOODS[f][0]]),
+  ...['Camarão','Frutos do mar','Gergelim','Mostarda','Corantes','Conservantes','Carne de porco','Chocolate','Mel','Kiwi','Abacaxi'].map(n=>['x:'+n,n,n])];
+const noLabel=k=>k.startsWith('f:')?FL[k.slice(2)]:k.startsWith('x:')?k.slice(2):k==='milho'?'Milho':(NOFOOD.find(x=>x[0]===k)||[k,k])[1];
+const noChip=(act,k,on)=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(k)}" aria-pressed="${on}">${esc(noLabel(k))}</button>`;
+const noPicker=(no,act)=>`<div class="fld"><label for="noQ-${act}">Buscar alergia ou alimento</label><input class="noq" id="noQ-${act}" type="search" maxlength="30" autocomplete="off" data-a="${act}" placeholder="Ex.: camarão, lactose, batata"></div>
+  <div class="chips cwrap" id="noRes-${act}" aria-live="polite"></div>
+  <div class="chips cwrap" role="group" aria-label="Alimentos a evitar">${[...NOFOOD.map(x=>x[0]),...no.filter(k=>!NOFOOD.some(x=>x[0]===k))].map(k=>noChip(act,k,no.includes(k))).join('')}</div>
+  <p class="small">Em caso de alergia, confira sempre o rótulo e os temperos: o app só olha o ingrediente principal.</p>`;
+function noBusca(el){
+  const q=semAc(el.value).trim(),act=el.dataset.a,no=act==='qz-food'?QZ.no:dietState().no,box=$('#noRes-'+act);
+  if(q.length<2){box.innerHTML='';return}
+  const cat=noCatalogo(),achou=cat.filter(([k,l,a])=>!no.includes(k)&&semAc(a).split(' ').some((w,i,A)=>A.slice(i).join(' ').startsWith(q))).slice(0,8);
+  const exato=cat.some(([k,l])=>semAc(l)===q);
+  box.innerHTML=achou.map(([k])=>noChip(act,k,false)).join('')+(!exato&&q.length>2?`<button type="button" class="chip" data-act="${act}" data-v="x:${esc(el.value.trim())}" aria-pressed="false">Adicionar “${esc(el.value.trim())}”</button>`:'');
+}
+document.addEventListener('input',e=>{if(e.target.classList.contains('noq'))noBusca(e.target)});
 function dietGoal(){
   const c=gainCalc();if(c.need)return null;
   if(c.target)return {k:c.target,p:c.prot,l:`para ${c.mode} ${c.mode==='manter'?'o peso':'peso'}`,c};
@@ -2616,13 +2727,13 @@ function mineSection(done){
 }
 function dietPlan(){
   const G=dietGoal();if(!G)return null;
-  const D=dietState(),on=SLOTS.filter(x=>!D.off.includes(x[0])),tot=on.reduce((a,x)=>a+x[3],0);
+  const D=dietState(),on=SLOTS.filter(x=>!D.off.includes(x[0])&&mealOpts(x[0]).length),tot=on.reduce((a,x)=>a+x[3],0);
   const extra=mineList().filter(x=>x.daily).reduce((a,x)=>({k:a.k+x.k*x.qty,p:a.p+x.p*x.qty}),{k:0,p:0}),GK=Math.max(G.k-extra.k,G.k*.5),GP=Math.max(G.p-extra.p,G.p*.4);
   const meals=on.map(([id,n,,w])=>{const L=mealOpts(id),o=L.find(x=>x[0]===D.pick[id])||L[0];return {id,n,o:o[0],title:o[1],time:timeOf(id),K:GK*w/tot,P:GP*w/tot,...fitMeal(o,GK*w/tot,GP*w/tot)}}).sort((a,b)=>a.time<b.time?-1:1);
   const t=meals.reduce((a,m)=>({k:a.k+m.k,p:a.p+m.p}),{k:extra.k,p:extra.p});
   return {G,meals,extra,k:t.k,p:t.p};
 }
-const itemsHTML=m=>`<ul>${m.items.map(x=>`<li><span>${qtyTxt(x.f,x.q)}</span><span class="tn">${fmtN(Math.round(x.k))} kcal</span></li>`).join('')}</ul>`;
+const itemsHTML=m=>`<ul>${m.items.map(x=>itemRow(m,x)).join('')}</ul>`;
 const doneBtn=(m,d)=>`<button class="btn${d?'':' ton'}" data-act="meal-done" data-v="${m.id}" aria-pressed="${!!d}">${d?icon('rotate')+'Desmarcar':icon('check')+'Já comi'}</button>`;
 function renderDieta(){
   setHeader('O que comer',{back:'#calorias'});const P=dietPlan(),D=dietState();
@@ -2638,8 +2749,8 @@ function renderDieta(){
   ${P.p<P.G.p*.8?`<p class="gain-ok">Este cardápio tem ${Math.round(P.p)} g de proteína, abaixo da meta de ${Math.round(P.G.p)} g. Troque algum prato por outro com mais proteína${D.no.length?' ou fale com um nutricionista sobre os alimentos que você cortou':''}.</p>`:''}
   ${P.extra.k>P.G.k*.5?'<p class="gain-ok">Seus itens somam mais da metade das calorias do dia. As refeições não foram reduzidas além disso. Confira as porções.</p>':''}
   ${mineSection(x)}
-  <section class="card"><h2>O que você não come?</h2><div class="chips cwrap" role="group" aria-label="Alimentos a evitar">${NOFOOD.map(([k,l])=>`<button class="chip" data-act="no-food" data-v="${k}" aria-pressed="${D.no.includes(k)}">${l}</button>`).join('')}</div>
-   <p class="small">O app tira os pratos com esses alimentos. Em caso de alergia, confira também o rótulo: o filtro só olha o ingrediente principal.</p></section>
+  <section class="card stack"><h2>O que você não come?</h2>${noPicker(D.no,'no-food')}</section>
+  <p class="small">Toque em um alimento do cardápio para trocar. $ mais barato, $$ médio, $$$ mais caro (faixas aproximadas).</p>
   <button class="btn" data-act="meal-times">${icon('edit')}Mudar horários e refeições</button>
   <p class="small">Porções aproximadas, em medidas caseiras, com base na tabela TACO (Unicamp) e no USDA. ${HEALTH_NOTE}</p></div>`;
 }
@@ -2899,6 +3010,8 @@ const ACT={
   'mine-edit':el=>mineModal(el.dataset.v),
   'mine-del':()=>{const id=MY_ID,it=mineList().find(y=>y.id===id);if(!it)return;ask('Excluir item?',`"${it.n}" sai do cardápio.`,'Excluir',()=>{const D=dietState(),x=dietDone();D.mine=D.mine.filter(y=>y.id!==id);delete x[id];D.done={date:today(),s:x};save();rerender();toast('Item excluído.')},{danger:1})},
   'mine-done':el=>{const D=dietState(),id=el.dataset.v,x=dietDone(),it=mineList().find(y=>y.id===id);if(!it)return;if(x[id])delete x[id];else x[id]={k:Math.round(it.k*it.qty),p:Math.round(it.p*it.qty)};D.done={date:today(),s:x};save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
+  'food-swap':el=>foodModal(el.dataset.m,el.dataset.f),
+  'food-pick':el=>{const D=dietState(),{m,f,v}=el.dataset,k=m+':'+f;if(v===f)delete D.sub[k];else D.sub[k]=v;const x=dietDone();delete x[m];D.done={date:today(),s:x};save();closeDlg();rerender();toast('Alimento trocado.')},
   'meal-pick':el=>{const D=dietState();D.pick[el.dataset.m]=el.dataset.v;const x=dietDone();delete x[el.dataset.m];D.done={date:today(),s:x};save();closeDlg();rerender();toast('Refeição trocada.')},
   'meal-times':()=>timesModal(),
   'no-food':el=>{const D=dietState(),v=el.dataset.v;D.no=D.no.includes(v)?D.no.filter(x=>x!==v):[...D.no,v];save();const y=window.scrollY;renderDieta();window.scrollTo(0,y)},
@@ -2908,7 +3021,7 @@ const ACT={
   'qz-pick':el=>qzPick(el),
   'qz-back':()=>{QZ.step=QZ.step==='dados'&&QZ.foco!=='manter'?'fisico':QZ_BACK[QZ.step];qzShow()},
   'qz-edit':()=>{QZ.step='dados';qzShow()},
-  'qz-food':el=>{const v=el.dataset.v,i=QZ.no.indexOf(v);if(i<0)QZ.no.push(v);else QZ.no.splice(i,1);el.setAttribute('aria-pressed',i<0)},
+  'qz-food':el=>{const v=el.dataset.v,i=QZ.no.indexOf(v);if(i<0)QZ.no.push(v);else QZ.no.splice(i,1);qzShow()},
   'qz-use':()=>qzUse(),
   'sb-open':()=>sbModal(false),
   'sb-google':()=>sbGoogle(),
