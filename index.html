@@ -644,6 +644,8 @@ dialog.auth .au-f input{flex:1;min-width:0;background:none;border:0;border-radiu
 .db>.btn+.btn,#dlgIn .db>.wlist+.btn{margin-top:10px}
 .sug-l.qz-t li{display:block;white-space:normal;text-align:left}.sug-l.qz-t li>span{display:block;white-space:normal;overflow:visible;text-overflow:clip;min-width:0;text-align:left}.sug-l.qz-t li span:last-child{white-space:normal;text-align:left}
 .meal li>.fsw{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.meal li>.fsw>span:first-child{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-color:var(--mut)}.preco{color:var(--mut);font-size:.85em;white-space:nowrap}
+.lgpd-ck{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--ac);border-radius:12px;margin:10px 0;cursor:pointer}.lgpd-ck input{width:22px;height:22px;flex:none;accent-color:var(--ac)}.lgpd-l{text-align:center}.lgpd-l a{color:#fff}a[href='./privacidade.html']{color:var(--acl);text-decoration:underline}#dlgIn>.db>.btn+.btn,.db>.btn.pri+.btn{margin-top:10px}
+.lgpd-l a[href]{color:#fff}
 </style>
 <script>
 /* No celular o app mantém o formato de celular, mesmo com o navegador em "site para computador". */
@@ -1170,7 +1172,7 @@ async function sbReq(path,o={}){
     return d;
   }finally{clearTimeout(tm)}
 }
-function sbKeep(d){if(!d||!d.access_token||!d.user)return false;SB={at:d.access_token,rt:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,uid:d.user.id,email:d.user.email};jset(SB_S,SB_REM?SB:null);sset(SB_REM?null:SB);return true}
+function sbKeep(d){if(!d||!d.access_token||!d.user)return false;const antes=SB&&SB.uid===d.user.id&&SB.ok,m=d.user.user_metadata;SB={ok:!!(antes||m&&m.lgpd&&m.lgpd.v>=LGPD_V),at:d.access_token,rt:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,uid:d.user.id,email:d.user.email};jset(SB_S,SB_REM?SB:null);sset(SB_REM?null:SB);return true}
 let SB_REF=null;
 async function sbToken(){
   if(!SB)throw new Error('sem conta');if(Date.now()<SB.exp-60000)return SB.at;
@@ -1222,16 +1224,16 @@ function sbSync(){
   if(!navigator.onLine){sbSay('Sem internet. Envia quando a conexão voltar.');return Promise.resolve()}
   if(SB_RUN){SB_AGAIN=true;return SB_RUN}
   sbSay('Sincronizando…');
-  SB_RUN=sbStep().catch(e=>{sbSay(e.status===401||e.status===403?'Entre na conta de novo.':'Não deu para falar com a nuvem agora. Seus dados continuam no aparelho.',true)})
+  SB_RUN=sbGate().then(ok=>ok?sbStep():0).catch(e=>{sbSay(e.status===401||e.status===403?'Entre na conta de novo.':'Não deu para falar com a nuvem agora. Seus dados continuam no aparelho.',true)})
     .finally(()=>{SB_RUN=null;if(SB_AGAIN){SB_AGAIN=false;sbQueue()}});
   return SB_RUN;
 }
 function sbQueue(){if(!SB)return;clearTimeout(SB_T);SB_T=setTimeout(sbSync,2000)}
 function sbCardIn(){
-  if(!SB)return `<p class="small">Entre para guardar uma cópia na nuvem e não perder nada ao trocar de celular.</p><button class="btn pri big" type="button" data-act="sb-open">Entrar ou criar conta</button>`;
+  if(!SB)return `<p class="small">Entre para guardar uma cópia na nuvem e não perder nada ao trocar de celular.</p><button class="btn pri big" type="button" data-act="sb-open">Entrar ou criar conta</button><p class="small">${polLink()}</p>`;
   return `<p class="small"><strong>${esc(SB.email)}</strong></p><p class="small${SB_ST.err?' sb-err':''}" id="sbSt" role="status">${esc(SB_ST.t)}</p>
    <div class="btns two"><button class="btn pri" type="button" data-act="sb-sync">Sincronizar agora</button><button class="btn" type="button" data-act="sb-out">Sair</button></div>
-   <button class="btn danger" type="button" data-act="sb-wipe">Apagar meus dados da nuvem</button>`;
+   <button class="btn danger" type="button" data-act="sb-wipe">Apagar meus dados da nuvem</button><button class="btn danger" type="button" data-act="sb-del">Excluir minha conta</button>${SB.ok?'':'<button class="btn" type="button" data-act="lgpd-open">Revisar consentimento</button>'}<p class="small">${polLink()}</p>`;
 }
 const sbCard=()=>window.claude?'':`<section class="card stack" id="sbCard"><h2>Conta e nuvem</h2>${sbCardIn()}</section>`;
 function sbPaint(){const el=$('#sbCard');if(el)el.innerHTML='<h2>Conta e nuvem</h2>'+sbCardIn()}
@@ -1246,7 +1248,7 @@ function sbModal(first){
    <button class="au-go" type="submit" value="entrar" id="sbIn">Entrar</button>
    <button class="au-alt" type="button" id="sbG" data-act="sb-google"${SB_GOOGLE?'':' hidden'}>Entrar com Google</button>
    <button class="au-link" type="submit" value="novo" id="sbNew">Criar conta</button></form></div>
-   ${first?'<button class="au-link sb-skip" type="button" data-act="dlg-close">Continuar sem conta</button>':''}`);
+   ${first?'<button class="au-link sb-skip" type="button" data-act="dlg-close">Continuar sem conta</button>':''}<p class="small lgpd-l">${polLink()}</p>`);
   dlg.classList.add('auth');
   sbProviders();
 }
@@ -1303,6 +1305,7 @@ function renderChat(){
   const id=chId(),v=$('#view');clearTimeout(CH.T);
   if(CH.uid!==(SB&&SB.uid))chReset();
   if(!SB){setHeader('Chat');v.innerHTML=window.claude?`<div class="stack"><section class="card"><p>O chat funciona na versão publicada do app.</p></section></div>`:`<div class="stack"><section class="card stack"><h2>Converse com quem treina com você</h2><p class="small">Crie um grupo e mande o código para os amigos. Para usar o chat, entre na sua conta.</p><button class="btn pri big" type="button" data-act="sb-open">Entrar ou criar conta</button></section></div>`;return}
+  if(!SB.ok){setHeader('Chat');v.innerHTML=`<div class="stack"><section class="card stack"><h2>Falta o seu consentimento</h2><p class="small">O chat é para maiores de 18 anos.</p><button class="btn pri big" type="button" data-act="lgpd-open">Revisar consentimento</button></section></div>`;sbGate().then(ok=>{if(ok&&cur==='chat')renderChat()}).catch(()=>{});return}
   if(!id){CH.g=null;setHeader('Chat');chPaintList();chLoadList();return}
   if(!CH.g||CH.g.id!==id){CH.g=(CH.list||[]).find(g=>g.id===id)||{id,nome:'Grupo'};CH.msgs=new Map();CH.ver=0;CH.loaded=false;CH.err=''}
   chRoom();chPoll();
@@ -1523,6 +1526,38 @@ function qzUse(){
   S.body.quiz={at:today(),foco:a.foco,gen:L.map(r=>stable(r))};
   save();closeDlg();refreshAll();window.scrollTo(0,0);toast('Plano pronto. Os treinos estão na aba Treino.');
 }
+/* ---------- Privacidade (LGPD): consentimento antes de qualquer envio e exclusão da conta ---------- */
+const LGPD_V=1,polLink=t=>`<a href="./privacidade.html" target="_blank" rel="noopener">${t||'Política de Privacidade'}</a>`;
+let LGPD_ASKED='';
+const sbStore=()=>{jset(SB_S,SB_REM?SB:null);sset(SB_REM?null:SB)};
+const menor=()=>{const a=S.body&&S.body.age;return a!=null&&a!==''&&+a<18};
+/* só libera a nuvem e o chat com o consentimento registrado na conta */
+async function sbGate(){
+  if(!SB)return false;if(SB.ok)return true;
+  const u=await sbApi('/auth/v1/user');if(!SB)return false;
+  if(u&&u.user_metadata&&u.user_metadata.lgpd&&u.user_metadata.lgpd.v>=LGPD_V){SB.ok=true;sbStore();return true}
+  sbSay('Falta o seu consentimento para salvar na nuvem.');
+  if(LGPD_ASKED!==SB.uid&&(!dlg.open||dlg.classList.contains('auth'))){LGPD_ASKED=SB.uid;lgpdModal()}
+  return false;
+}
+function lgpdModal(){
+  if(!SB)return;const no=menor();
+  openDlg('Seus dados e sua privacidade',no?`<p>Pelo seu perfil, você tem menos de 18 anos. A conta, a nuvem e o chat são só para maiores. O app continua funcionando neste aparelho.</p><p class="small">${polLink()}</p><button class="btn pri big" type="button" data-act="lgpd-no">Sair da conta</button><button class="btn danger" type="button" data-act="sb-del">Excluir minha conta</button>`
+  :`<p>Para salvar na nuvem, o app envia o que você registra: treinos, peso, medidas, idade, sexo e alimentos que você não come. Alguns são <strong>dados de saúde</strong>.</p>
+  <label class="lgpd-ck"><input type="checkbox" id="lgS"><span>Concordo que meus dados de saúde sejam guardados na nuvem para eu não perder nada e usar em outros aparelhos.</span></label>
+  <label class="lgpd-ck"><input type="checkbox" id="lgI"><span>Tenho 18 anos ou mais.</span></label>
+  <p class="small">Leia a ${polLink()}. Você pode apagar tudo quando quiser, no perfil.</p><p class="small sb-err" id="lgErr" role="alert"></p>
+  <button class="btn pri big" type="button" data-act="lgpd-ok">Concordo e continuar</button><button class="btn" type="button" data-act="lgpd-no">Não concordo, sair</button>`);
+}
+async function lgpdOk(el){
+  const err=t=>{const e=$('#lgErr');if(e)e.textContent=t};
+  if(!$('#lgS').checked||!$('#lgI').checked)return err('Marque as duas caixas para continuar.');
+  el.disabled=true;err('');
+  try{await sbApi('/auth/v1/user',{method:'PUT',body:{data:{lgpd:{v:LGPD_V,em:new Date().toISOString(),adulto:true}}}});SB.ok=true;sbStore();closeDlg();rerender();toast('Pronto, obrigado.');sbSync()}
+  catch(e){el.disabled=false;err('Não consegui registrar agora. Verifique a internet e tente de novo.')}
+}
+function sbDelete(){ask('Excluir sua conta?','Sua conta, a cópia na nuvem, os códigos de treino, suas mensagens e os grupos que você criou são apagados. Não dá para desfazer. O que está neste aparelho continua.','Excluir conta',async()=>{
+  try{await sbApi('/rest/v1/rpc/apagar_conta',{method:'POST',body:{}});jset(SB_M,null);LGPD_ASKED='';sbOut();toast('Conta excluída.')}catch(e){toast('Não consegui excluir agora. Tente de novo.')}},{danger:true})}
 const KEY='spotter.v1';
 let S;
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.workouts)&&d.settings)return d}catch(e){}return null}
@@ -3069,6 +3104,10 @@ const ACT={
   'sb-sync':()=>sbSync(),
   'sb-out':()=>sbOut(),
   'sb-wipe':()=>sbWipe(),
+  'sb-del':()=>sbDelete(),
+  'lgpd-open':()=>lgpdModal(),
+  'lgpd-ok':el=>lgpdOk(el),
+  'lgpd-no':()=>sbOut(),
   'sb-use':async el=>{const row=SB_ROW,v=el.dataset.v;SB_ASK=false;closeDlg();try{await abkTick(true)}catch(e){}try{if(v==='cloud'){if(row&&sbApply(row))sbSay('Dados da conta aplicados.')}else await sbPush(row)}catch(e){sbSay('Não deu para falar com a nuvem agora.',true)}},
   'sb-code':()=>sbMakeCode(),
   'sb-read':()=>sbReadCode(),
