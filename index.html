@@ -645,6 +645,25 @@ dialog.auth .au-f input{flex:1;min-width:0;background:none;border:0;border-radiu
 .sug-l.qz-t li{display:block;white-space:normal;text-align:left}.sug-l.qz-t li>span{display:block;white-space:normal;overflow:visible;text-overflow:clip;min-width:0;text-align:left}.sug-l.qz-t li span:last-child{white-space:normal;text-align:left}
 .meal li>.fsw{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.meal li>.fsw>span:first-child{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-color:var(--mut)}.preco{color:var(--mut);font-size:.85em;white-space:nowrap}
 </style>
+<script>
+/* No celular o app mantém o formato de celular, mesmo com o navegador em "site para computador". */
+(()=>{const orig=new Map();let z0=1;
+function fixa(){
+  const curto=Math.min(screen.width,screen.height),celular=curto<600&&navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;
+  const larg=matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):curto,w=window.innerWidth;
+  const on=celular&&w>=700;let z=on?w/larg:1;if(z<1.15)z=1;
+  const root=document.documentElement;if(!on&&!orig.size)return;
+  for(const el of document.querySelectorAll('style')){
+    if(!orig.has(el))orig.set(el,el.textContent);
+    let css=orig.get(el);
+    if(on)css=css.replace(/\((min|max)-width:\s*(\d+)px\)/g,(m,t,n)=>(t==='min'?curto>=+n:curto<=+n)?'(min-width:0px)':'(min-width:99999px)')
+      .replace(/(\d*\.?\d+)(dvh|vh|vw)\b/g,'calc($1$2 / '+z+')');
+    if(el.textContent!==css)el.textContent=css;
+  }
+  root.style.zoom=z>1?z:'';z0=z;
+}
+fixa();addEventListener('resize',fixa);addEventListener('DOMContentLoaded',fixa)})();
+</script>
 </head>
 <body>
 <div class="splash" id="splash"><div class="sp-in"><span class="sp-name">Spotter</span><span class="bb" aria-hidden="true"><i class="y"></i><i class="b"></i><i class="r"></i><u></u><i class="r"></i><i class="b"></i><i class="y"></i></span></div><a class="sp-by" href="https://www.instagram.com/iury.kf/" target="_blank" rel="noopener"><span>from</span><b>iury.kf</b></a></div>
@@ -2671,16 +2690,30 @@ async function ocrImage(file){
   if(sum/(a.length/4)<110)for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=255-a[i];
   g.putImageData(d,0,0);return cv;
 }
+/* apaga as linhas da tabela, que fazem o leitor pular colunas */
+function ocrNoLines(src){
+  const w=src.width,h=src.height,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0);
+  const d=g.getImageData(0,0,w,h),a=d.data;let sum=0;for(let i=0;i<a.length;i+=4)sum+=a[i];
+  const lim=sum/(w*h)*.8,min=Math.max(60,Math.round(w*.067)),mark=new Uint8Array(w*h);
+  const varre=(n,m,at)=>{for(let j=0;j<n;j++){let ini=-1;for(let i=0;i<=m;i++){const dark=i<m&&a[at(j,i)*4]<lim;if(dark){if(ini<0)ini=i}else if(ini>=0){if(i-ini>=min)for(let k=ini;k<i;k++)mark[at(j,k)]=1;ini=-1}}}};
+  varre(h,w,(y,x)=>y*w+x);varre(w,h,(x,y)=>y*w+x);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mark[y*w+x])for(let j=Math.max(0,y-1);j<=Math.min(h-1,y+1);j++)for(let i=Math.max(0,x-1);i<=Math.min(w-1,x+1);i++){const p=(j*w+i)*4;a[p]=a[p+1]=a[p+2]=255}
+  g.putImageData(d,0,0);return cv;
+}
+/* quanto da tabela saiu, e se os números fecham entre si */
+const ocrScore=v=>['k','p','c','f'].filter(x=>v[x]!=null).length+(v.k!=null&&!v.calc?2:0)+(v.k!=null&&!v.calc&&v.p!=null&&v.c!=null&&v.f!=null&&!macroOff(v.k,v.p,v.c,v.f)?4:0);
 const withTime=(p,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('demorou')),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
 async function readPhoto(file){
   const job=++OCR_JOB,form=$('#mineForm'),say=m=>{if(job===OCR_JOB&&form.isConnected)$('#myOcr').textContent=m},live=()=>job===OCR_JOB&&form.isConnected;
   say('Lendo o rótulo… na primeira vez o leitor é baixado e pode demorar um pouco.');
   try{const cv=await ocrImage(file),w=await withTime(ocrWorker(),90000),r=await withTime(w.recognize(cv),90000);if(!live())return;
-    const v=parseLabel(r.data.text),ids={g:'#myG',k:'#myK',p:'#myP',c:'#myC',f:'#myF'};let n=0;
+    let v=parseLabel(r.data.text);
+    if(ocrScore(v)<10){const r2=await withTime(w.recognize(ocrNoLines(cv)),90000);if(!live())return;const v2=parseLabel(r2.data.text);if(ocrScore(v2)>ocrScore(v))v={g:v.g,unit:v.unit,...v2}}
+    const ids={g:'#myG',k:'#myK',p:'#myP',c:'#myC',f:'#myF'};let n=0;
     for(const [key,id] of Object.entries(ids)){$(id).value=v[key]!=null?fIn(v[key]):'';if(v[key]!=null&&key!=='g')n++}
     if(v.unit)$('#myU').value=v.unit;
     if(!n){say('Não consegui ler os valores. Tire outra foto, de frente e com boa luz, ou digite.');return}
-    if(v.calc){say('Não li as calorias na foto, então calculei por proteína, carboidrato e gordura. Confira com o rótulo.');return}
+    if(v.calc){say('Não li a linha das calorias. Os números podem estar errados, confundidos com a coluna %VD. Confira um por um com o rótulo.');return}
     if(v.k==null){say('Li parte da tabela, mas não as calorias. Digite o valor em Calorias (kcal).');return}
     const warn=v.k!=null&&v.p!=null&&v.c!=null&&v.f!=null&&macroOff(v.k,v.p,v.c,v.f);
     say(`${n<4?'Li só parte da tabela. Complete o que ficou em branco':'Preenchi os campos. Confira com o rótulo antes de salvar'}${warn?'. Os números não batem entre si, olhe com atenção':''}.`);
